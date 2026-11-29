@@ -372,6 +372,8 @@ input[type=range].kfoc{scale:1.08;accent-color:#ffe066}
 .gfxsl{margin-top:.5em;max-height:46vh;overflow:auto}.gfxslh{color:#63e6be;font-weight:700;margin:.2em 0}.gfxsls{color:#a89870;font-size:.9em;margin:.45em 0 .15em}.gfxsli{display:flex;gap:.5em;align-items:center;padding:.2em .3em;border-radius:6px;opacity:.75}.gfxsli.own{opacity:1;background:rgba(99,230,190,.07)}.gfxsli .gi{width:2.2em;height:2.2em;flex:none}.gfxsli .gi img{width:100%;height:100%;object-fit:contain}.gfxsli small{color:#a89870}.gfxsli span{color:#c9bfa8!important;font-size:.88em}
 
 .gfxsl{margin-top:.5em;max-height:46vh;overflow:auto}.gfxslh{color:#63e6be;font-weight:700;margin:.2em 0}.gfxsls{color:#a89870;font-size:.9em;margin:.45em 0 .15em}.gfxsli{display:flex;gap:.5em;align-items:center;padding:.2em .3em;border-radius:6px;opacity:.75}.gfxsli.own{opacity:1;background:rgba(99,230,190,.07)}.gfxsli .gi{width:2.2em;height:2.2em;flex:none}.gfxsli .gi img{width:100%;height:100%;object-fit:contain}.gfxsli small{color:#a89870}.gfxsli span{color:#c9bfa8!important;font-size:.88em}
+
+.gfxsl{margin-top:.5em;max-height:46vh;overflow:auto}.gfxslh{color:#63e6be;font-weight:700;margin:.2em 0}.gfxsls{color:#a89870;font-size:.9em;margin:.45em 0 .15em}.gfxsli{display:flex;gap:.5em;align-items:center;padding:.2em .3em;border-radius:6px;opacity:.75}.gfxsli.own{opacity:1;background:rgba(99,230,190,.07)}.gfxsli .gi{width:2.2em;height:2.2em;flex:none}.gfxsli .gi img{width:100%;height:100%;object-fit:contain}.gfxsli small{color:#a89870}.gfxsli span{color:#c9bfa8!important;font-size:.88em}
 .gfr{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:calc(var(--u)*.4) calc(var(--u)*1.4);align-items:center;font-size:calc(var(--u)*1.15);color:#e8d5a8;background:rgba(0,0,0,.3);border:calc(var(--u)*.12) solid #5a4424;border-radius:calc(var(--u)*.5);padding:calc(var(--u)*.5) calc(var(--u)*.9)}
 .gfr b{color:#fff}.gfL{color:#ffa94d}.gfM{color:#ff6b8a}
 .gpv i{display:inline-block;min-width:1.8em;text-align:center;border:calc(var(--u)*.1) solid #6b5a3a;border-radius:calc(var(--u)*.3);margin-left:calc(var(--u)*.25);font-style:normal;color:#a89870}
@@ -5927,13 +5929,13 @@ function gfxMul(it,h){return (gfxFit(it,h)?2:1)*(gfxFull(it,h)?1.2:1)}
 /* thẻ trang bị: dòng tên hiệu ứng + bộ */
 function gfxCard(it,h){let s='';const k=GFX_EFF[gfxId(it)];if(k)s+='<span class="ds gfxl" style="color:'+GT[it.r].c+'">✦ '+GFXE[k].n+(gfxFit(it,h)?' ×2':'')+(gfxFull(it,h)?' +20%':'')+'</span>';const th=GFX_SETM[gfxId(it)];if(th&&it.s!=='trinket')s+='<span class="ds gfxs">◈ '+L_('Bộ ')+GFXTN[th]+'</span>';return s}
 function gfxId(it){if(it.id)return it.id;for(const k in GI)if(GI[k]===it){it.id=k;return k}return ''}
-function gfxInfo(it,h){const id=gfxId(it);let s='';const k=GFX_EFF[id];
+function gfxInfo(it,h,nl){const id=gfxId(it);let s='';const k=GFX_EFF[id];
  if(k){const fit=gfxFit(it,h);s+='<div class="gfxi"><b style="color:'+GT[it.r].c+'">✦ '+GFXE[k].n+'</b>'+(fit?' <i style="color:#69db7c">'+L_('(sở trường ×2)')+'</i>':'')+(gfxFull(it,h)?' <i style="color:#63e6be">'+L_('(đủ bộ 5/5 +20%)')+'</i>':'')+': '+gfxTxt(GFXE[k].p,gfxParams(k,it.r,gfxMul(it,h)))+'</div>'}
- const th=GFX_SETM[id];if(th&&it.s!=='trinket')s+=gfxSetHTML(th,gfxSetCount(h,th));
+ const th=GFX_SETM[id];if(th&&it.s!=='trinket')s+=gfxSetHTML(th,gfxSetCount(h,th),nl);
  if(it.s==='weapon')s+='<div class="gfxi" style="color:#a5d8ff">'+(gfxFit(it,h)?L_('✓ Đúng sở trường: chỉ số ×1,25, +15% sát thương, hiệu ứng ×2'):L_('Không đúng sở trường: chỉ số vũ khí ×0,8'))+'</div>';return s}
 function gfxSetCount(h,th){try{const E=GS().eq[h]||{};let n=0;for(const s of['helm','armor','pants','weapon','boots'])if(E[s]&&GFX_SETM[E[s]]===th&&GS().own[E[s]])n++;return n}catch(e){return 0}}
-function gfxSetHTML(th,n){const S2=GFXS[th];if(!S2)return '';const st=Object.keys(S2[0]).map(k=>gFmt(k,S2[0][k])).join(' · ');
- return '<div class="gfxi gfxset"><b>◈ '+L_('Bộ ')+GFXTN[th]+'</b> <i>('+(n>=5?'5/5':Math.min(n,4)+'/4')+')</i><br><span class="'+(n>=2?'on':'')+'">'+L_('2 món: ')+st+'</span><br><span class="'+(n>=4?'on':'')+'">'+L_('4 món: ')+gfxTxt(S2[1],S2[2])+'</span><br><span class="'+(n>=5?'on':'')+'">'+L_('5 món (cả vũ khí của bộ): hiệu ứng vũ khí +20%')+'</span><div class="gfxsl" data-th="'+th+'"></div></div>'}
+function gfxSetHTML(th,n,nl){const S2=GFXS[th];if(!S2)return '';const st=Object.keys(S2[0]).map(k=>gFmt(k,S2[0][k])).join(' · ');
+ return '<div class="gfxi gfxset"><b>◈ '+L_('Bộ ')+GFXTN[th]+'</b> <i>('+(n>=5?'5/5':Math.min(n,4)+'/4')+')</i><br><span class="'+(n>=2?'on':'')+'">'+L_('2 món: ')+st+'</span><br><span class="'+(n>=4?'on':'')+'">'+L_('4 món: ')+gfxTxt(S2[1],S2[2])+'</span><br><span class="'+(n>=5?'on':'')+'">'+L_('5 món (cả vũ khí của bộ): hiệu ứng vũ khí +20%')+'</span>'+(nl?'':'<div class="gfxsl" data-th="'+th+'"></div>')+'</div>'}
 /* chỉ số 2 món của bộ, cộng vào gSum */
 function gfxSet2(h,E,o){const c={};for(const s of['helm','armor','pants','weapon','boots']){const id=E[s];if(id&&GFX_SETM[id]&&GS().own[id])c[GFX_SETM[id]]=(c[GFX_SETM[id]]||0)+1}for(const th in c)if(c[th]>=2&&GFXS[th])for(const k in GFXS[th][0])o[k]=(o[k]||0)+GFXS[th][0][k]}
 window.gfxCard=gfxCard;window.gfxInfo=gfxInfo;window.gfxSet2=gfxSet2;
@@ -6810,7 +6812,7 @@ function slotPanel(k,slot){const g=GS(),E=g.eq[k]||{},S_=SLOT[slot];
 function itemPanel(k,slot,id){const g=GS(),E=g.eq[k]||{},it=GI[id],T=GT[it.r],o=gOwner(id,k),on=E[slot]===id;
  const fit=it.s==='weapon'?(ARM_FIT[k]===it.t?'<span style="color:#69db7c">'+L_('✓ Sở trường')+' ×1,25</span>':'<span style="color:#ff8787">'+L_('Không phải sở trường')+' ×0,8</span>'):'';
  let h='<div class="g2d">'+gi(it,'')+'<div class="g2i"><span class="g2n" style="color:'+T.c+'">'+it.n+'</span><span><b style="color:'+T.c+'">'+T.n+'</b> · '+SLOT[slot][1]+(it.s==='weapon'?' · '+ARM_T[it.t]:'')+'</span>'+
-  (it.d?'<span style="font-style:italic;opacity:.9">'+it.d+'</span>':'')+'<span class="g2st">'+gStats(it,k)+'</span>'+(fit?'<span>'+fit+'</span>':'')+(window.gfxInfo?'<span>'+gfxInfo(it,k)+'</span>':'')+
+  (it.d?'<span style="font-style:italic;opacity:.9">'+it.d+'</span>':'')+'<span class="g2st">'+gStats(it,k)+'</span>'+(fit?'<span>'+fit+'</span>':'')+(window.gfxInfo?'<span>'+gfxInfo(it,k,1)+'</span>':'')+
   (o?'<span class="g2ow">⚠ '+L_('Đang được dùng bởi ')+'<b>'+(HEROES[o]||{}).name+'</b></span>':'')+'</div></div><div class="g2acts"><button class="btn sm gray" data-g2back="1">'+L_('◀ Danh sách')+'</button>';
  if(on)h+='<button class="btn sm red" data-act="un">'+L_('Gỡ trang bị')+'</button>';
  else if(o)h+='<button class="btn sm main" data-act="take">'+L_('Gỡ từ ')+hName(o)+L_(' & sử dụng')+'</button>';
