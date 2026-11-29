@@ -7889,9 +7889,18 @@ const STORM_CH=240,STORM_REST=240,STORM_N=3;
 function c2Surfaces(e){const out=[],gy=gyOf(e),y0=Math.floor((gy-7*TS)/TS),y1=Math.floor(gy/TS),x0=Math.floor((e.minX+24)/TS),x1=Math.floor((e.maxX-24)/TS);
  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){const st=solidAt(tx,ty)||oneWayAt(tx,ty);if(!st)continue;let free=true;for(let k=1;k<=3;k++)if(solidAt(tx,ty-k)){free=false;break}if(free)out.push({x:tx*TS+TS/2,gy:ty*TS})}
  return out}
-function c2Wall(e,S){const cx=(e.minX+e.maxX)/2,sf=c2Surfaces(e).filter(s=>Math.abs(s.x-cx)>150&&s.x>e.minX+70&&s.x<e.maxX-70&&(S.lastX==null||Math.abs(s.x-S.lastX)>180));
- const near=sf.filter(s=>Math.abs(s.x-bxPC())<560),pool=near.length?near:sf;const pick=pool.length?pool[Math.floor(rnd()*pool.length)]:{x:rnd()<.5?e.minX+140:e.maxX-140,gy:gyOf(e)};S.lastX=pick.x;
- const w={x:pick.x-17,y:pick.gy-124,w:34,h:124,t:0,dead:0};C2.walls=[w];burst(pick.x,pick.gy-8,'#adb5bd',20,4,5);SFX.boom();shake=Math.max(shake,8);return w}
+/* tường đá là địa hình thật: 1 ô rộng × 2 ô cao, phải nhảy qua */
+const WALL_H=2;
+function c2WallFree(tx,ty){for(let k=1;k<=WALL_H;k++){if(tileAt(tx,ty-k)!=='.')return false}
+ if(P){const px0=Math.floor(P.x/TS),px1=Math.floor((P.x+P.w-1)/TS);if(tx>=px0-1&&tx<=px1+1)return false}return true}
+function c2WallClear(){for(const w of C2.walls)if(w.tiles){for(const [x,y,c] of w.tiles)if(G[y]&&G[y][x]==='#')G[y][x]=c;w.tiles=null}}
+function c2Wall(e,S){c2WallClear();const cx=(e.minX+e.maxX)/2;
+ let sf=c2Surfaces(e).filter(s=>Math.abs(s.x-cx)>220&&s.x>e.minX+70&&s.x<e.maxX-70&&(S.lastX==null||Math.abs(s.x-S.lastX)>180)&&c2WallFree(Math.floor(s.x/TS),Math.round(s.gy/TS)));
+ const near=sf.filter(s=>Math.abs(s.x-bxPC())<560),pool=near.length?near:sf;
+ const pick=pool.length?pool[Math.floor(rnd()*pool.length)]:{x:(rnd()<.5?e.minX+140:e.maxX-140),gy:gyOf(e)};
+ const tx=Math.floor(pick.x/TS),ty=Math.round(pick.gy/TS),tiles=[];S.lastX=tx*TS+TS/2;
+ for(let k=1;k<=WALL_H;k++){const y=ty-k;if(G[y]&&G[y][tx]!==undefined){tiles.push([tx,y,G[y][tx]]);G[y][tx]='#'}}
+ const w={x:tx*TS,y:(ty-WALL_H)*TS,w:TS,h:WALL_H*TS,t:0,dead:0,tiles};C2.walls=[w];burst(w.x+TS/2,ty*TS-8,'#adb5bd',20,4,5);SFX.boom();shake=Math.max(shake,8);return w}
 function segRect(x1,y1,x2,y2,r){/* đoạn thẳng có cắt hình chữ nhật không (Liang–Barsky) */let t0=0,t1=1;const dx=x2-x1,dy=y2-y1;
  for(const [p,q] of[[-dx,x1-r.x],[dx,r.x+r.w-x1],[-dy,y1-r.y],[dy,r.y+r.h-y1]]){if(p===0){if(q<0)return false}else{const u=q/p;if(p<0){if(u>t1)return false;if(u>t0)t0=u}else{if(u<t0)return false;if(u<t1)t1=u}}}return true}
 function c2Covered(e){const w=C2.walls[0];if(!w||!P)return false;const bx=e.x+e.w/2,by=e.y+e.h/2;
@@ -7899,7 +7908,7 @@ function c2Covered(e){const w=C2.walls[0];if(!w||!P)return false;const bx=e.x+e.
  return segRect(bx,by,P.x+P.w/2,P.y+8,w)&&segRect(bx,by,P.x+P.w/2,P.y+P.h-6,w)}
 function stormStart(e){e.c2S={t:0,wave:0,ph:'rise',S:{}};e.pat=null;e.state='bxs';e.vx=0;BX.hz=[];BX.wind=null;BX.pull=null;eproj.forEach(p=>p.dead=true);
  bxSay(e,'bx_fstorm','#b197fc');bossBanner(BXN.bx_fstorm.toUpperCase()+' — '+L_('NÚP SAU BỨC TƯỜNG ĐÁ!'),'#b197fc');SFX.boss()}
-function stormEnd(e){e.c2S=null;C2.wind=0;C2.walls=[];C2.ring=null;e.inv=0;e.bxNoPhys=0;e.state='idle';e.cool=90;e.stun=0}
+function stormEnd(e){e.c2S=null;C2.wind=0;c2WallClear();C2.walls=[];C2.ring=null;e.inv=0;e.bxNoPhys=0;e.state='idle';e.cool=90;e.stun=0}
 function stormTick(e){const T=e.c2S,cx=(e.minX+e.maxX)/2,gy=gyOf(e),hy=Math.max(14,(e.hoverY||gy-232)-6);T.t++;e.vx=0;e.pat=null;
  if(T.ph==='rise'){e.inv=99999;C2.wind=1;e.x+=(cx-e.w/2-e.x)*.08;e.y+=(hy-e.y)*.08;e.face=Math.sign(bxPC()-cx)||e.face;
   if(T.t===20)c2Wall(e,T.S);if(T.t>=45){T.ph='charge';T.t=0}return}
@@ -7910,8 +7919,8 @@ function stormTick(e){const T=e.c2S,cx=(e.minX+e.maxX)/2,gy=gyOf(e),hy=Math.max(
   if(!R.hit&&P&&!P.dead&&Math.hypot(P.x+P.w/2-R.x,P.y+P.h/2-R.y)<=R.r){R.hit=1;
    if(c2Covered(e)){burst(P.x+P.w/2,P.y+P.h/2,'#8ce99a',12,3,4);pop(P.x-14,P.y-26,L_('AN TOÀN!'),'#8ce99a',1)}
    else{const d=Math.round(P.maxhp*.9);P.hp-=d;P.flash=20;pop(P.x,P.y-20,'-'+d,'#e599f7',1);burst(P.x+P.w/2,P.y+P.h/2,'#e599f7',30,6,6);shake=30;if(P.hp<=0){P.hp=0;killPlayer()}}}
-  const w=C2.walls[0];if(w&&!w.dead&&Math.hypot(w.x+w.w/2-R.x,w.y-R.y)<R.r){w.dead=1;for(let i=0;i<28;i++)parts.push({x:w.x+Math.random()*w.w,y:w.y+Math.random()*w.h,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,life:40,col:Math.random()<.5?'#868e96':'#495057',size:4+Math.random()*3,g:.3});SFX.boom()}
-  if(R.r>2200){T.wave++;C2.ring=null;C2.walls=[];T.ph='fall';T.t=0;e.inv=0}return}
+  const w=C2.walls[0];if(w&&!w.dead&&Math.hypot(w.x+w.w/2-R.x,w.y-R.y)<R.r){w.dead=1;c2WallClear();for(let i=0;i<28;i++)parts.push({x:w.x+Math.random()*w.w,y:w.y+Math.random()*w.h,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,life:40,col:Math.random()<.5?'#868e96':'#495057',size:4+Math.random()*3,g:.3});SFX.boom()}
+  if(R.r>2200){T.wave++;C2.ring=null;c2WallClear();C2.walls=[];T.ph='fall';T.t=0;e.inv=0}return}
  if(T.ph==='fall'){e.y+=(gy-e.h-10-e.y)*.2;e.stun=2;e.state='idle';if(T.t===18){shake=16;SFX.boom();burst(e.x+e.w/2,gy-6,'#b197fc',24,6,5)}
   if(T.t>=STORM_REST){if(T.wave>=STORM_N){stormEnd(e);return}T.ph='rise';T.t=0;bossBanner(L_('ĐỢT ')+(T.wave+1)+'/'+STORM_N+' — '+L_('NÚP SAU BỨC TƯỜNG ĐÁ!'),'#b197fc')}return}}
 /* ---------- móc vào vòng lặp trùm ---------- */
@@ -7935,7 +7944,7 @@ const _up=updatePlayer;updatePlayer=function(){const p=P;if(!p||!C2.wind||p.dead
 /* ---------- vẽ ---------- */
 const _dw=dtmWorldDraw;dtmWorldDraw=function(){const r=_dw.apply(this,arguments);try{c2Draw()}catch(_){}return r};
 function c2Draw(){const e=bossRef;
- for(const w of C2.walls){if(w.dead)continue;w.t++;const k=Math.min(1,w.t/14),y=w.y+w.h*(1-k);ctx.save();
+ for(const w of C2.walls){if(w.dead)continue;w.t++;const k=Math.min(1,w.t/6),y=w.y+w.h*(1-k);ctx.save();
   ctx.fillStyle='#495057';ctx.fillRect(w.x,y,w.w,w.h*k);ctx.fillStyle='#6c757d';for(let i=0;i<w.h*k;i+=18)ctx.fillRect(w.x+((i/18)%2?3:8),y+i+3,w.w-14,10);
   ctx.fillStyle='#868e96';ctx.fillRect(w.x-3,y,w.w+6,6);
   const cov=e&&e.c2S&&c2Covered(e);ctx.strokeStyle=cov?'rgba(140,233,154,'+(.6+.3*Math.sin(frame*.3))+')':'rgba(229,153,247,.55)';ctx.lineWidth=3;ctx.strokeRect(w.x-2,y-2,w.w+4,w.h*k+4);ctx.restore()}
