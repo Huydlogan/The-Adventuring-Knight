@@ -8471,10 +8471,8 @@ function orb(x,y,r,a,ice){ctx.save();ctx.globalCompositeOperation='lighter';cons
  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r-1,-2.4,-1.2);ctx.stroke();
  if(ice){ctx.fillStyle='#f8fdff';for(let i=0;i<4;i++){const an=frame*.12+i*1.57,d=r+4;ctx.save();ctx.translate(x+Math.cos(an)*d,y+Math.sin(an)*d);ctx.rotate(an);ctx.fillRect(-1,-3,2,6);ctx.fillRect(-3,-1,6,2);ctx.restore()}}
  ctx.restore()}
-function draw(){const p=P;if(!p)return;bind();if(S.hero!=='nami'&&!Z.sh.length&&!Z.wv.length&&!Z.spl.length)return;
- if(Z.col){const t=Z.col.t,k=t<8?t/8:Math.max(0,1-(t-8)/34),cx=pcx(p),gy=p.y+p.h,H=170,w=30;ctx.save();ctx.globalCompositeOperation='lighter';
-  const g=ctx.createLinearGradient(cx-w,0,cx+w,0);g.addColorStop(0,'rgba(165,216,255,0)');g.addColorStop(.5,'rgba(231,245,255,'+(.55*k)+')');g.addColorStop(1,'rgba(165,216,255,0)');ctx.fillStyle=g;ctx.fillRect(cx-w,gy-H,w*2,H);
-  const g2=ctx.createLinearGradient(0,gy-H,0,gy);g2.addColorStop(0,'rgba(0,0,0,1)');ctx.globalAlpha=.6*k;ctx.fillStyle='rgba(197,246,250,.5)';ctx.fillRect(cx-4,gy-H*1.1,8,H*1.1);ctx.restore()}
+/* hồ nước vẽ TRƯỚC thân nhân vật để Nami đứng trên mặt hồ, không bị che */
+function drawZone(p){const Z=stOf(p);
  if(Z.zn){/* hồ nước: lòng hồ sâu dần vào giữa, viền bọt, gợn sóng, ánh phản chiếu, hơi nước */
   const zn=Z.zn,k=1-zn.t/ZDUR,fade=zn.out?Math.max(.3,1-zn.out/ZOUT):1,x=zn.x,gy=zn.gy,pr=ZR*(1+.1*(zn.pulse||0)),ry=pr*.2,T=frame*.05;ctx.save();ctx.globalAlpha=fade;
   const edge=(sc,off)=>{ctx.beginPath();for(let i=0;i<=48;i++){const a=i/48*6.283,w=1+.035*Math.sin(a*5+T*2+off)+.02*Math.sin(a*9-T*3);ctx.lineTo(x+Math.cos(a)*pr*sc*w,gy-2+Math.sin(a)*ry*sc*w)}ctx.closePath()};
@@ -8493,6 +8491,12 @@ function draw(){const p=P;if(!p)return;bind();if(S.hero!=='nami'&&!Z.sh.length&&
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade*.95;ctx.strokeStyle='#c5f6fa';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,gy-2,pr+8,ry+4,0,-Math.PI/2,-Math.PI/2+6.283*k);ctx.stroke();
   if(zn.out){ctx.globalAlpha=.9;ctx.fillStyle='#ffd8a8';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(((ZOUT-zn.out)/60).toFixed(1)+'s',x,gy+ry+16)}
   ctx.restore()}
+}
+if(typeof drawPlayer==='function'){const _dp=drawPlayer;drawPlayer=function(p){try{if(p&&!p.dead&&stOf(p).zn)drawZone(p)}catch(err){}return _dp.apply(this,arguments)}}
+function draw(){const p=P;if(!p)return;bind();if(S.hero!=='nami'&&!Z.sh.length&&!Z.wv.length&&!Z.spl.length)return;
+ if(Z.col){const t=Z.col.t,k=t<8?t/8:Math.max(0,1-(t-8)/34),cx=pcx(p),gy=p.y+p.h,H=170,w=30;ctx.save();ctx.globalCompositeOperation='lighter';
+  const g=ctx.createLinearGradient(cx-w,0,cx+w,0);g.addColorStop(0,'rgba(165,216,255,0)');g.addColorStop(.5,'rgba(231,245,255,'+(.55*k)+')');g.addColorStop(1,'rgba(165,216,255,0)');ctx.fillStyle=g;ctx.fillRect(cx-w,gy-H,w*2,H);
+  const g2=ctx.createLinearGradient(0,gy-H,0,gy);g2.addColorStop(0,'rgba(0,0,0,1)');ctx.globalAlpha=.6*k;ctx.fillStyle='rgba(197,246,250,.5)';ctx.fillRect(cx-4,gy-H*1.1,8,H*1.1);ctx.restore()}
  if(Z.tf){const t=Z.tf.t;ctx.save();if(t<20){const k=t/20;ctx.globalAlpha=.25+.5*k;const g=ctx.createRadialGradient(Z.tf.x,Z.tf.y,4,Z.tf.x,Z.tf.y,36);g.addColorStop(0,'rgba(231,245,255,.15)');g.addColorStop(.8,'rgba(116,192,252,.55)');g.addColorStop(1,'rgba(197,246,250,.9)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(Z.tf.x,Z.tf.y,20+14*k,26+14*k,0,0,7);ctx.fill();
    ctx.strokeStyle='#e7f5ff';ctx.lineWidth=2;for(let i=0;i<3;i++){const an=frame*.25+i*2.09;ctx.beginPath();ctx.arc(Z.tf.x,Z.tf.y,30+6*k,an,an+1.2);ctx.stroke()}}
   else{const k=(t-20)/20;ctx.globalAlpha=Math.max(0,1-k);ctx.strokeStyle='#c5f6fa';ctx.lineWidth=3;for(let i=0;i<10;i++){const an=i*.628,d=34+60*k;ctx.beginPath();ctx.arc(Z.tf.x+Math.cos(an)*d,Z.tf.y+Math.sin(an)*d*.8,4,0,7);ctx.stroke()}}ctx.restore()}
