@@ -163,6 +163,6 @@ HTML5 Canvas + JavaScript thuần, không dùng thư viện hay framework. Khung
 
 ## 📱 Bản điện thoại
 
-- Link bản điện thoại: `https://huydlogan.github.io/The-Adventuring-Knight/mobile.html` (cùng tài khoản, cùng dữ liệu với bản máy tính).
+- Link bản điện thoại: `https://hiepsiphieuluu.huytran.is-a.dev/mobile.html` (cùng tài khoản, cùng dữ liệu với bản máy tính).
 - Mở link bản máy tính trên điện thoại sẽ có bảng gợi ý chuyển sang bản điện thoại.
 - Bản điện thoại có đủ: đăng nhập, cấp độ & chiến lực, Xếp hạng PvP / Leo Tháp / Đấu trực tiếp (nút 🏆 góc trên phải menu), nút ▲▼ để leo thang/dây.
