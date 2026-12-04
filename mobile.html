@@ -8624,14 +8624,29 @@ const _bs=botSkills;botSkills=function(p,t,dx,adx,dy,near,near2){try{
 /* giữ Nami tầm xa trong vùng nước khi tự động đánh */
 function lootNear(p){try{const L=typeof drops!=='undefined'?drops:[];const cx=p.x+p.w/2;return L.some(d=>d&&!d.dead&&!d.taken&&Math.abs((d.x||0)-cx)<520)}catch(e){return false}}
 function foeNear(p,r){const cx=p.x+p.w/2;return enemies.some(e=>!e.dead&&e.alive&&Math.abs(e.x+e.w/2-cx)<r&&Math.abs(e.y-p.y)<160)}
-/* ưu tiên thao tác của người chơi khi đang tự động: có bấm gì thì bot nhường ~0,8 giây */
+/* ưu tiên thao tác người chơi theo từng khung, không có thời gian chờ:
+   - giữ phím di chuyển/khiên: người chơi lái hướng đi, bot vẫn tự đánh/dùng chiêu, không kéo về vùng nước;
+   - bấm nút nào (đánh, Q/E/R, lướt, nhảy…): đúng nút đó được thực hiện, bot bỏ combo đang làm và không bấm đè trong khung đó;
+   - thả tay: bot lập tức tự hành động lại. */
+const MK=['left','right','up','down','jh','block'];
 const _ab=autoBot;autoBot=function(){const p=P,gh=!!(window.GH&&GH.in);
- if(!gh&&p){let man=keys.left||keys.right||keys.up||keys.down||keys.jh||keys.block;if(!man&&typeof pressed!=='undefined')for(const k in pressed)if(pressed[k]&&k!=='auto'){man=true;break}
-  if(man)BOT.manT=50;if(BOT.manT>0){BOT.manT--;BOT.cb=null;return {left:keys.left,right:keys.right,up:keys.up,down:keys.down,jh:keys.jh,block:keys.block}}}
- const r=_ab.apply(this,arguments);try{
- if(p&&!p.dead&&S.hero==='nami'&&window.NMF&&NMF.nmR()&&!pressed.dash&&!pressed.jump&&!keys.block&&(pvpCtx()||bossCtx(null)||(foeNear(p,340)&&!lootNear(p)))){const Z=NMF.stOf(p),zn=Z.zn;
+ if(gh||!p||p.dead){const r=_ab.apply(this,arguments);try{if(gh&&p&&!p.dead&&S.hero==='nami'&&window.NMF&&NMF.nmR()&&!pressed.dash&&!pressed.jump&&!keys.block)tether(p)}catch(err){}return r}
+ const hk={};let mv=false;for(const k of MK){hk[k]=keys[k];if(keys[k])mv=true}
+ const pp={};let act=false;for(const k in pressed)if(pressed[k]&&k!=='auto'){pp[k]=pressed[k];act=true}
+ if(act)BOT.cb=null;
+ /* giữ lệnh Q/E của người chơi tối đa 0,4 giây nếu khung đó chưa dùng được (đang lướt, đang ra đòn…) */
+ for(const k of ['q','e'])if(pp[k]&&ready(p,k))BOT.hb={k,t:24};
+ if(BOT.hb){const b=BOT.hb;if(b.t-->0&&ready(p,b.k)){if(!pp[b.k]){pp[b.k]=1;act=true}}else BOT.hb=null}
+ for(const k of MK)keys[k]=0;if(pp.jump)pressed.jump=0;if(pp.dash)pressed.dash=0;
+ _ab.apply(this,arguments);
+ try{if(!mv&&!act&&S.hero==='nami'&&window.NMF&&NMF.nmR()&&!pressed.dash&&!pressed.jump&&!keys.block&&(pvpCtx()||bossCtx(null)||(foeNear(p,340)&&!lootNear(p))))tether(p)}catch(err){}
+ if(mv){for(const k of MK)keys[k]=hk[k];pressed.dash=0;pressed.jump=0}
+ if(act){for(const k in pressed)if(k!=='auto')pressed[k]=0;Object.assign(pressed,pp)}
+ if(BOT.hb&&!ready(p,BOT.hb.k))BOT.hb=null;
+ return hk};
+function tether(p){const Z=NMF.stOf(p),zn=Z.zn;
   if(Z.qc&&!Z.qc.free){keys.left=keys.right=0}
-  else if(zn){const d=zn.x-(p.x+p.w/2);if(Math.abs(d)>110){keys.left=d<0?1:0;keys.right=d>0?1:0}else if(Math.abs(d)>60){if(d<0&&keys.right)keys.right=0;if(d>0&&keys.left)keys.left=0}}}}catch(err){}return r};
+  else if(zn){const d=zn.x-(p.x+p.w/2);if(Math.abs(d)>110){keys.left=d<0?1:0;keys.right=d>0?1:0}else if(Math.abs(d)>60){if(d<0&&keys.right)keys.right=0;if(d>0&&keys.left)keys.left=0}}}
 window.BCB=CB;
 })();
 </script>
