@@ -8751,7 +8751,8 @@ function stepReady(p,st,c){if(st==='Q')return ready(p,'q');if(st==='E')return re
 function run(p,t,dx,adx){const B=BOT.cb,face=()=>{p.face=Math.sign(dx)||p.face};B.t++;if(B.t>170){BOT.cb=null;return}
  const st=B.s[B.i];if(!st){BOT.cb=null;BOT.cbCd=18;return}
  const next=()=>{B.i++;B.t=0};
- if(st==='Q'&&S.hero==='zayrath'&&!zBehind(p,t,adx)){if((p._zy&&p._zy.sh)||B.t>45)next();return}
+ if(st==='Q'&&S.hero==='zayrath'&&!zQok(p,t,adx)){if((p._zy&&p._zy.sh)||B.t>45)next();return}
+ if(st==='E'&&S.hero==='kaito'&&!kEok(p,t,adx)){if(B.t>45)next();return}
  if(st==='Q'||st==='E'||st==='R'){if(busy(p))return;const k=st.toLowerCase();
   if(st==='R'?rOK(p):ready(p,k)){face();pressed[k]=1;next()}else if(B.t>45)next();return}
  if(st==='D'){if(busy(p))return;if(adx>90&&p.dashCd<=0){face();keys.left=dx<0?1:0;keys.right=dx>0?1:0;pressed.dash=1}next();return}
@@ -8811,12 +8812,24 @@ function tether(p){const Z=NMF.stOf(p),zn=Z.zn;
    - Grom: lăn E (bất tử) xuyên qua đòn đánh, sau đó có cú đập cường hóa. */
 function zBehind(p,t,adx){const Z=p._zy;if(Z&&(Z.sh||Z.ret||Z.dash))return false;if(!t||adx<16||adx>160)return false;const dy=t.y+t.h-(p.y+p.h);if(Math.abs(dy)>60)return false;
  try{const dir=Math.sign(t.x+t.w/2-(p.x+p.w/2))||p.face,ex=t.x+t.w/2+dir*(t.w/2+30),ty=Math.floor((p.y+p.h-12)/TS);if(solidAt(Math.floor(ex/TS),ty))return false}catch(e){}return true}
-if(typeof NWH!=='undefined'&&NWH.zayrath){const _zbq=NWH.zayrath.bq;NWH.zayrath.bq=function(adx,dy,near,t,p){p=p||P;return zBehind(p,t,adx)}}
+/* Zayrath Q: ưu tiên lướt ra sau lưng; ngoài ra dùng để áp sát mục tiêu ở xa */
+function zQok(p,t,adx){const Z=p._zy;if(Z&&(Z.sh||Z.ret||Z.dash))return false;if(zBehind(p,t,adx))return true;if(!t)return false;const dy=t.y+t.h-(p.y+p.h);return adx>190&&adx<330&&Math.abs(dy)<60}
+/* Kaito E: đủ gần để cả 3 phi tiêu tỏa quạt cùng trúng */
+function kEok(p,t,adx){if(!t)return false;const dy=t.y+t.h/2-(p.y+p.h/2);return adx>20&&adx<Math.min(140,(t.h||48)*2.6)&&Math.abs(dy)<30}
+if(typeof NWH!=='undefined'&&NWH.zayrath){NWH.zayrath.bq=function(adx,dy,near,t,p){p=p||P;return zQok(p,t,adx)}}
 function blockVal(p,h){if(h==='bjorn'||h==='kaito'||h==='vira')return true;if(h==='ignis')return p.mp>=40;if(h==='mordred')return (p.nn||0)<330;if(h==='knight')return p.hp<p.maxhp*.75;return false}
+function H0(){try{return HH()}catch(e){return {}}}
 function hitEst(){try{return stats().atk*dmgMult()}catch(e){return 0}}
 function spdEst(p){return 3}
 window.botDef=function(p,thr,tgt,pc,pf){try{const h=S.hero,e=thr.e,away=thr.x>pc?-1:1,tow=-away;
  if(h==='sylva')return 0;
+ const pcy=p.y+p.h/2;let nT=0;for(const o of enemies){if(o.dead||!o.alive)continue;const ddx=o.x+o.w/2-pc;if(Math.abs(ddx)<o.w/2+((o.def&&o.def.reach)||30)+60&&Math.abs(o.y+o.h-pf)<110&&(o.state==='wind'||(o.state==='act'&&o.boss)||(o.state==='atk'&&(o.st||0)<=10)))nT++}
+ for(const q of eproj){if(q.dead)continue;const ddx=q.x+(q.w||0)/2-pc;if(Math.abs(ddx)<220&&ddx*q.vx<0&&Math.abs(q.y+(q.h||0)/2-pcy)<80)nT++}
+ const e0=thr.e,strong=!!(e0&&(e0.elite||(e0.def&&e0.def.k==='heavy')||(e0.dmg||0)>p.maxhp*.15)),danger=nT>=2||strong;
+ /* Seren: song đao đang bay xa chỗ nguy hiểm → dịch chuyển tới đao để né */
+ if(h==='seren'&&p.srPend>0){const o=(window.SRB||[]).find(b=>!b.dead);if(o&&Math.abs(o.x-thr.x)>110&&Math.abs(o.y-pcy)<140){pressed.q=1;return 2}}
+ /* Kaito: lướt Ảnh Bộ (bất tử) xuyên qua kẻ đang ra đòn → đứng sau lưng nó, đánh sau lưng +50% */
+ if(h==='kaito'&&ready(p,'q')&&!busy(p)&&!thr.proj&&Math.abs(thr.x-pc)<135&&(thr.boss||!danger||nT<3)){p.face=tow;keys.left=tow<0?1:0;keys.right=tow>0?1:0;pressed.q=1;return 2}
  /* Zayrath: phân thân ở phía bên kia địch → Q2 lướt về xuyên qua địch (bất tử) */
  if(h==='zayrath'){const Z=p._zy;if(Z&&Z.sh&&!busy(p)){const sx=Z.sh.x+p.w/2;if(Math.sign(thr.x-pc)===Math.sign(sx-thr.x)||thr.boss){pressed.q=1;return 2}}
   if(!(Z&&Z.sh)&&ready(p,'q')&&!busy(p)&&Math.abs(thr.x-pc)<150&&!thr.proj){p.face=tow;pressed.q=1;return 2}}
@@ -8824,6 +8837,8 @@ window.botDef=function(p,thr,tgt,pc,pf){try{const h=S.hero,e=thr.e,away=thr.x>pc
  if(h==='grom'&&ready(p,'e')&&!busy(p)&&p.onGround&&Math.abs(thr.x-pc)<170){p.face=thr.proj?tow:tow;pressed.e=1;return 2}
  if(thr.boss)return h==='bjorn'&&p.onGround?(BOT.blk=24,BOT.bx=thr.x,keys.block=1,p.atk=null,2):0;
  const d=e&&e.def||{},wind=e?(d.wind||24):0,left=e?wind-(e.st||0):0,adx=Math.abs(thr.x-pc);
+ /* nhiều đòn cùng lao tới hoặc kẻ địch mạnh: vẫn chặn (đánh tiếp tới sát lúc trúng đòn mới giơ khiên) */
+ if(danger&&!blockVal(p,h)&&p.onGround&&!(H0().ranged&&p.dashCd<=0)){if(e&&e.state==='wind'&&left>12&&nT<2)return 1;BOT.blk=16;BOT.bx=thr.x;keys.block=1;p.atk=null;p.face=tow;return 2}
  if(blockVal(p,h)){
   if(e&&e.state==='wind'&&left>12)return 1; /* còn lâu mới ra đòn: đánh tiếp */
   if(!p.onGround)return 0;
@@ -8847,6 +8862,20 @@ window.botEv=function(p,pc,pf){const V=BOT.ev;if(!V)return false;const e=V.e;
  if(!e||e.dead||!e.alive||--V.t<=0||p.knock>0){BOT.ev=null;return false}
  if(!(e.state==='wind'||(e.state==='atk'&&(e.st||0)<=12))){BOT.ev=null;return false}
  const dx=e.x+e.w/2-pc;if(Math.abs(dx)<V.r+16){keys.left=dx>0?1:0;keys.right=dx<0?1:0}return true};
+/* chiến thuật chủ động theo cơ chế chiêu (chạy trước botSkills) */
+function heroTac(p,t,dx,adx,dy){const h=S.hero;if(!t||busy(p)||p.knock>0)return false;const pc=p.x+p.w/2,ex=t.x+t.w/2,fly=t.def&&t.def.k==='flyer',walkTo=gx=>{const d=gx-pc;if(Math.abs(d)<10)return false;keys.left=d<0?1:0;keys.right=d>0?1:0;pressed.atk=0;return true};
+ /* Seren: song đao bay tới cạnh mục tiêu ở xa → dịch chuyển tới đó, áp sát ngay */
+ if(h==='seren'&&p.srPend>0){const o=(window.SRB||[]).find(b=>!b.dead);if(o&&adx>100&&Math.abs(o.x-ex)<60&&Math.abs(o.y-(t.y+t.h/2))<80){pressed.q=1;return true}}
+ /* Kaito: E khi đủ gần để dính cả 3 phi tiêu */
+ if(h==='kaito'&&ready(p,'e')&&kEok(p,t,adx)){p.face=Math.sign(dx)||p.face;pressed.e=1;return true}
+ if(fly||t.boss||Math.abs(dy)>40)return false;
+ /* Kaito: kẻ địch đang choáng/khựng mà quay mặt về phía mình → đi vòng ra sau lưng rồi mới đánh */
+ if(h==='kaito'&&((t.stun||0)>18||(t.hitStun||0)>14)&&t.face*(pc-ex)>0&&adx<120)return walkTo(ex-Math.sign(pc-ex)*(t.w/2+22));
+ /* Zayrath: phân thân chưa ở phía bên kia mục tiêu → đi xuyên qua mục tiêu để phân thân bay về chém trúng */
+ if(h==='zayrath'){const Z=p._zy;if(Z&&Z.sh&&Z.sh.t<95&&adx<150){const sx=Z.sh.x+p.w/2;if((ex-pc)*(ex-sx)>0&&Math.abs(sx-ex)>20)return walkTo(ex-Math.sign(sx-ex)*(t.w/2+24))}}
+ return false}
+const _bs2=botSkills;botSkills=function(p,t,dx,adx,dy){try{if(heroTac(p,t,dx,adx,dy))return}catch(err){}
+ const r=_bs2.apply(this,arguments);try{if(S.hero==='kaito'&&pressed.e&&!kEok(p,t,adx)&&!(BOT.cb))pressed.e=0}catch(err){}return r};
 window.BCB=CB;
 })();
 </script>
