@@ -7782,7 +7782,7 @@ const _dp=drawPlayer;drawPlayer=function(p){if(!isZ()||!p)return _dp.apply(this,
  return r};
 /* ---- vòng xanh mảnh quay ngược trên nút Q khi phân thân còn ---- */
 let qEl=null,qCv=null;
-function qRing(){const Z=P&&P._zy,on=isZ()&&P&&state==='play'&&!(window.GH&&GH.in)&&Z&&Z.sh;const b=document.getElementById('bQ');
+function qRing(){const Z=P&&P._zy,on=isZ()&&P&&state==='play'&&!(window.GH&&GH.in)&&Z&&Z.sh;const b=document.getElementById('bQ')||document.getElementById('bSk');
  if(!on||!b){if(qEl)qEl.style.display='none';return}
  if(!qEl){qEl=document.createElement('canvas');qEl.width=qEl.height=120;qEl.style.cssText='position:fixed;z-index:41;pointer-events:none';document.body.appendChild(qEl);qCv=qEl.getContext('2d')}
  const r=b.getBoundingClientRect();if(!r||r.width<4){qEl.style.display='none';return}const pad=6,S0=Math.max(r.width,r.height)+pad*2;Object.assign(qEl.style,{display:'block',left:(r.left+r.width/2-S0/2)+'px',top:(r.top+r.height/2-S0/2)+'px',width:S0+'px',height:S0+'px'});
