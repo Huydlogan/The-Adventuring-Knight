@@ -1147,11 +1147,13 @@ function autoBot(){const p=P,hk={left:keys.left,right:keys.right,up:keys.up,down
  if(tgt){if(BOT.tg!==tgt){BOT.tg=tgt;BOT.tgHp=tgt.hp;BOT.tgT=0}else if(tgt.hp<BOT.tgHp){BOT.tgHp=tgt.hp;BOT.tgT=0}else BOT.tgT++;
   if(BOT.tgT>(offS(tgt)?90:210)&&(tgt.def&&tgt.def.k==='flyer'||offS(tgt))&&!tgt.boss&&enemies.some(e=>e!==tgt&&!e.dead&&e.alive)){BOT.ign={e:tgt,t:300};BOT.tg=null;let b2=1e9,t2=null;for(const e of enemies){if(e===tgt||e.dead||!e.alive)continue;const d=Math.abs(e.x+e.w/2-pc)+Math.max(0,Math.abs(e.y+e.h-pf)-40)*1.5+(offS(e)?2000:0);if(d<b2){b2=d;t2=e}}tgt=t2}}
  // né đòn
+ if(typeof botEv==='function'&&botEv(p,pc,pf))return hk;
  if(BOT.blk>0){BOT.blk--;keys.block=1;p.face=Math.sign(BOT.bx-pc)||p.face;return hk}
  let thr=null;
  for(const q of eproj){if(q.dead)continue;const qx=q.x+(q.w||0)/2,qy=q.y+(q.h||0)/2,dx=qx-pc;if(Math.abs(dx)<150&&qy>p.y-90&&qy<pf+20&&(dx*q.vx<0||(Math.abs(dx)<60&&q.vy>0))){thr={x:qx,boss:q.src&&q.src.boss,proj:1,flat:Math.abs(q.vy)<2};break}}
  if(!thr)for(const e of enemies){if(e.dead||!e.alive||(e.def&&e.def.k==='ranged'&&!e.boss))continue;const dx=e.x+e.w/2-pc;
-  if((e.state==='wind'||(e.boss&&e.state==='act'&&e.st<6))&&Math.abs(dx)<(e.boss?e.w/2+130:e.w/2+((e.def&&e.def.reach)||30)+40)&&Math.abs(e.y+e.h-pf)<110){thr={x:e.x+e.w/2,boss:e.boss};break}}
+  if((e.state==='wind'||(e.boss&&e.state==='act'&&e.st<6))&&Math.abs(dx)<(e.boss?e.w/2+130:e.w/2+((e.def&&e.def.reach)||30)+40)&&Math.abs(e.y+e.h-pf)<110){thr={x:e.x+e.w/2,boss:e.boss,e};break}}
+ {const bdR=thr&&!(p.knock>0)&&typeof botDef==='function'?botDef(p,thr,tgt,pc,pf):0;if(bdR===2)return hk;if(bdR===1)thr=null}
  if(thr&&!(p.knock>0)){const away=thr.x>pc?-1:1;let cA=0,cB=0;for(const e of enemies){if(e.dead)continue;const d=e.x+e.w/2-pc;if(Math.abs(d)<260){if(Math.sign(d)===away)cA++;else cB++}}
   if(thr.proj&&thr.flat&&p.onGround&&(cA>cB||p.dashCd>0)){pressed.jump=1;BOT.jt=14;return hk}
   if(S.hero==='sylva'){if(!(p.bfCd>0)){p.face=-away;keys.block=1;return hk}}
@@ -1171,7 +1173,7 @@ function autoBot(){const p=P,hk={left:keys.left,right:keys.right,up:keys.up,down
  if(!fly&&dy>45&&p.onGround&&!p.climb&&!(p.atk&&p.atk.lau)){const tx=Math.floor(pc/TS),ty=Math.floor((pf+2)/TS);
   if(tileAt(tx,ty)==='='&&!p.onPlat){keys.down=1;BOT.dd=dir;return hk}
   if(adx>14)BOT.dd=dir;else if(!BOT.dd)BOT.dd=pc<W*TS/2?1:-1;setDir(BOT.dd);return hk}
- const want=RNG?200:wp==='spear'?95:wp==='axe'?55:Math.max(26,tgt.w/2+14),reach=wp==='spear'?145:wp==='axe'?100:want+((H.rng&&H.rng[1])||62);
+ const want=RNG?(S.hero==='sylva'&&!wp?240:200):wp==='spear'?95:wp==='axe'?55:Math.max(26,tgt.w/2+14),reach=wp==='spear'?145:wp==='axe'?100:want+((H.rng&&H.rng[1])||62);
  const jReach=J1_H+((HH().jumps||2)-1)*DJ_H-10,hiFly=fly&&-dy>jReach+(p.onGround?0:pf-(BOT.gy||pf));if(p.onGround)BOT.gy=pf;
  if(RNG&&fly&&dy<-40&&-dy>jReach&&!H.ranged===false){if(adx>60)setDir(dir);else if(p.onGround&&!(p.spCd>0)&&!p.atk){pressed.sp=1;return hk}}
  else if(RNG&&fly&&dy<-40){if(adx>250)setDir(dir);else if(adx<110&&p.onGround)setDir(-dir)}
@@ -8749,6 +8751,7 @@ function stepReady(p,st,c){if(st==='Q')return ready(p,'q');if(st==='E')return re
 function run(p,t,dx,adx){const B=BOT.cb,face=()=>{p.face=Math.sign(dx)||p.face};B.t++;if(B.t>170){BOT.cb=null;return}
  const st=B.s[B.i];if(!st){BOT.cb=null;BOT.cbCd=18;return}
  const next=()=>{B.i++;B.t=0};
+ if(st==='Q'&&S.hero==='zayrath'&&!zBehind(p,t,adx)){if((p._zy&&p._zy.sh)||B.t>45)next();return}
  if(st==='Q'||st==='E'||st==='R'){if(busy(p))return;const k=st.toLowerCase();
   if(st==='R'?rOK(p):ready(p,k)){face();pressed[k]=1;next()}else if(B.t>45)next();return}
  if(st==='D'){if(busy(p))return;if(adx>90&&p.dashCd<=0){face();keys.left=dx<0?1:0;keys.right=dx>0?1:0;pressed.dash=1}next();return}
@@ -8798,6 +8801,52 @@ const _ab=autoBot;autoBot=function(){const p=P,gh=!!(window.GH&&GH.in);
 function tether(p){const Z=NMF.stOf(p),zn=Z.zn;
   if(Z.qc&&!Z.qc.free){keys.left=keys.right=0}
   else if(zn){const d=zn.x-(p.x+p.w/2);if(Math.abs(d)>110){keys.left=d<0?1:0;keys.right=d>0?1:0}else if(Math.abs(d)>60){if(d<0&&keys.right)keys.right=0;if(d>0&&keys.left)keys.left=0}}}
+
+/* ================= CHIẾN THUẬT RIÊNG & NÉ ĐÒN THÔNG MINH =================
+   - Chiến binh có nút chặn mang lại lợi ích (khiên phép Ignis, gồng Bjorn, phản đòn Kaito, khiên máu Mordred,
+     tích tầng Vira, Aren hồi máu khi đã mất máu): đánh tiếp tới sát lúc địch ra đòn rồi mới chặn.
+   - Các chiến binh còn lại: không đứng chặn mãi. Địch sắp chết thì đánh nốt; còn thời gian thì đánh tiếp rồi lùi
+     ra ngoài tầm cho địch đánh hụt, đánh trả ngay sau đó; không kịp thì lướt (bất tử) hoặc nhảy.
+   - Zayrath: lướt Q xuyên ra sau lưng địch, phân thân ở phía bên kia nên khi bay về sẽ chém lần 2; Q lần 2 dùng làm né đòn.
+   - Grom: lăn E (bất tử) xuyên qua đòn đánh, sau đó có cú đập cường hóa. */
+function zBehind(p,t,adx){const Z=p._zy;if(Z&&(Z.sh||Z.ret||Z.dash))return false;if(!t||adx<16||adx>160)return false;const dy=t.y+t.h-(p.y+p.h);if(Math.abs(dy)>60)return false;
+ try{const dir=Math.sign(t.x+t.w/2-(p.x+p.w/2))||p.face,ex=t.x+t.w/2+dir*(t.w/2+30),ty=Math.floor((p.y+p.h-12)/TS);if(solidAt(Math.floor(ex/TS),ty))return false}catch(e){}return true}
+if(typeof NWH!=='undefined'&&NWH.zayrath){const _zbq=NWH.zayrath.bq;NWH.zayrath.bq=function(adx,dy,near,t,p){p=p||P;return zBehind(p,t,adx)}}
+function blockVal(p,h){if(h==='bjorn'||h==='kaito'||h==='vira')return true;if(h==='ignis')return p.mp>=40;if(h==='mordred')return (p.nn||0)<330;if(h==='knight')return p.hp<p.maxhp*.75;return false}
+function hitEst(){try{return stats().atk*dmgMult()}catch(e){return 0}}
+function spdEst(p){return 3}
+window.botDef=function(p,thr,tgt,pc,pf){try{const h=S.hero,e=thr.e,away=thr.x>pc?-1:1,tow=-away;
+ if(h==='sylva')return 0;
+ /* Zayrath: phân thân ở phía bên kia địch → Q2 lướt về xuyên qua địch (bất tử) */
+ if(h==='zayrath'){const Z=p._zy;if(Z&&Z.sh&&!busy(p)){const sx=Z.sh.x+p.w/2;if(Math.sign(thr.x-pc)===Math.sign(sx-thr.x)||thr.boss){pressed.q=1;return 2}}
+  if(!(Z&&Z.sh)&&ready(p,'q')&&!busy(p)&&Math.abs(thr.x-pc)<150&&!thr.proj){p.face=tow;pressed.q=1;return 2}}
+ /* Grom: lăn bất tử xuyên qua */
+ if(h==='grom'&&ready(p,'e')&&!busy(p)&&p.onGround&&Math.abs(thr.x-pc)<170){p.face=thr.proj?tow:tow;pressed.e=1;return 2}
+ if(thr.boss)return h==='bjorn'&&p.onGround?(BOT.blk=24,BOT.bx=thr.x,keys.block=1,p.atk=null,2):0;
+ const d=e&&e.def||{},wind=e?(d.wind||24):0,left=e?wind-(e.st||0):0,adx=Math.abs(thr.x-pc);
+ if(blockVal(p,h)){
+  if(e&&e.state==='wind'&&left>12)return 1; /* còn lâu mới ra đòn: đánh tiếp */
+  if(!p.onGround)return 0;
+  let n=0;if(h==='bjorn')for(const o of enemies)if(!o.dead&&o.alive&&Math.abs(o.x+o.w/2-pc)<150)n++;
+  BOT.blk=h==='bjorn'&&n>=2?30:16;BOT.bx=thr.x;keys.block=1;p.atk=null;p.face=tow;return 2}
+ /* đạn bay: nhảy hoặc lướt, không đứng đỡ */
+ if(thr.proj){if(p.onGround&&thr.flat){pressed.jump=1;BOT.jt=14;return 2}if(p.dashCd<=0){keys.left=away<0?1:0;keys.right=away>0?1:0;pressed.dash=1;return 2}if(p.onGround){pressed.jump=1;BOT.jt=14;return 2}return 1}
+ if(!e||e.state!=='wind')return 0;
+ if(p.nwAct||p.cast>0||p.whirl>0||p.flame>0)return 1; /* đang ra chiêu, không lùi được */
+ /* đánh nốt kẻ địch sắp gục */
+ const hE=hitEst();if(hE>0&&e.hp<=hE*(left>18?2.2:1.1)&&adx<130)return 1;
+ const reach=e.w/2+p.w/2+(d.reach||28)+(e.t==='wolf'?70:0),need=Math.max(0,Math.ceil((reach+16-adx)/spdEst(p)))+2,lock=p.atk?14:0;
+ if(left>need+lock+6&&e.t!=='wolf')return 1; /* còn kịp: đánh tiếp */
+ const room=typeof botBackOK!=='function'||botBackOK(p,tow,pc,pf);
+ if(room&&left>=need&&e.t!=='wolf'){BOT.ev={e,t:60,r:reach};p.atk=null;keys.left=away<0?1:0;keys.right=away>0?1:0;return 2}
+ if(p.dashCd<=0){const thru=!room;const dir=thru?tow:away;keys.left=dir<0?1:0;keys.right=dir>0?1:0;pressed.dash=1;return 2}
+ if(p.onGround){pressed.jump=1;BOT.jt=14;keys.left=away<0?1:0;keys.right=away>0?1:0;return 2}
+ return 0}catch(err){return 0}};
+/* đang lùi cho địch đánh hụt: giữ khoảng cách tới khi đòn đánh xong rồi lao vào đánh trả */
+window.botEv=function(p,pc,pf){const V=BOT.ev;if(!V)return false;const e=V.e;
+ if(!e||e.dead||!e.alive||--V.t<=0||p.knock>0){BOT.ev=null;return false}
+ if(!(e.state==='wind'||(e.state==='atk'&&(e.st||0)<=12))){BOT.ev=null;return false}
+ const dx=e.x+e.w/2-pc;if(Math.abs(dx)<V.r+16){keys.left=dx>0?1:0;keys.right=dx<0?1:0}return true};
 window.BCB=CB;
 })();
 </script>
