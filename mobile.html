@@ -7941,11 +7941,16 @@ window.ultNeed=function(p){return Math.min((p&&p.maxmp)||100,120)};
 /* ---------- IGNIS Q: luồng lửa vẽ đúng tầm chiêu, đổi màu theo trang phục ---------- */
 const IGT={fire:['255,110,30','255,190,60','255,246,210'],light:['110,180,255','190,230,255','255,255,255'],arc:['160,80,255','215,150,255','255,235,255']};
 function igTheme(){const sp=curSpr('ignis');return sp==='s_lmage'?'light':sp==='s_wand'?'arc':'fire'}
-function igJet(p){const fl=p.flame;if(!(fl>0))return;const t=120-fl,F=p.flameF||p.face,th=IGT[igTheme()],hx=p.x+p.w/2+F*20,hy=p.y+p.h*.42,
+/* bỏ ngọn lửa vẽ sẵn trong hoạt ảnh phun lửa (ig_flame) của sprite Ignis gốc; luồng lửa mới gắn đúng bàn tay (đầu tay ở (64,81) trong khung 128×128, neo (50,128), tỉ lệ .85) */
+let igCl=0;function igClean(){if(igCl)return;const im=A&&A.ig_flame;if(!im||!im.width)return;try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),D=d.data,W=c.width;
+ for(let y=0;y<c.height;y++)for(let x=0;x<W;x++){const f=Math.floor(x/128),lx=x%128;if(f<1)continue;const lim=f<3?48:57;if(lx<lim)continue;const i=(y*W+x)*4;if(D[i+3]&&D[i]>190&&D[i+2]<140&&D[i]-D[i+2]>90)D[i+3]=0}
+ g.putImageData(d,0,0);A.ig_flame=c;igCl=1}catch(e){}}
+setInterval(igClean,500);
+function igJet(p){const fl=p.flame;if(!(fl>0))return;const t=120-fl,F=p.flameF||p.face,th=IGT[igTheme()],hx=p.x+p.w/2+F*((64-50)*.85-5),hy=p.y+p.h-(128-81)*.85+1,
  L=(p.w/2-20+210)*Math.min(1,t/9),a=fl<12?fl/12:1;if(L<4)return;
  /* ảnh luồng lửa 10 khung (Gemini) cho trang phục lửa: lớn dần rồi lặp qua lại các khung cháy mạnh */
- const V=igTheme()==='fire'&&window.vfxOk&&vfxOk('ignis_q');if(V){const fw=V.im.width/V.n,fh=V.im.height,sc=L/(fw*.96),g=Math.round(V.n/3),span=V.n-1-g,fi=t<8?Math.floor(t/8*g):g+Math.abs(((Math.floor((t-8)/2))%(2*span))-span);
-  const sy=sc*.62;ctx.save();ctx.globalAlpha=a;ctx.translate(hx,hy);ctx.scale(F,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(V.im,Math.min(V.n-1,fi)*fw,0,fw,fh,-2*sc,-fh*sy/2,fw*sc,fh*sy);ctx.restore();
+ const V=igTheme()==='fire'&&window.vfxOk&&vfxOk('ignis_q');if(V&&t<7)return;if(V){const fw=V.im.width/V.n,fh=V.im.height,sc=L/(fw*.96),g=Math.round(V.n/3),span=V.n-1-g,fi=t<8?Math.floor(t/8*g):g+Math.abs(((Math.floor((t-8)/2))%(2*span))-span);
+  const sy=sc*.62;ctx.save();ctx.globalAlpha=a;ctx.translate(hx,hy);ctx.scale(F,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(V.im,Math.min(V.n-1,fi)*fw,0,fw,fh,-1*sc,-fh*sy/2,fw*sc,fh*sy);ctx.restore();
   const ex=hx+F*L;ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba('+th[1]+','+(.45*a)+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(ex,hy+6,6,26+3*Math.sin(frame*.6),0,0,7);ctx.stroke();ctx.restore();return}
  const N=22;ctx.save();ctx.globalCompositeOperation='lighter';
  for(let k=0;k<=N;k++){const u=k/N,x=hx+F*u*L,y=hy+Math.sin(frame*.55+k*1.3)*3.2*u-u*u*6,r=(5+u*20*(1-u*.3))*(.9+.15*Math.sin(frame*.8+k)),near=u*L<p.w/2-20+56;
