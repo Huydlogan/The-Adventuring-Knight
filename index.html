@@ -5935,7 +5935,7 @@ function gfxList(h){h=h||S.hero;const g=GS(),E=g.eq[h]||{},L=[];
  for(const s of GSL){const id=E[s[0]];if(!id||!g.own[id])continue;const it=GI[id],k=GFX_EFF[id];if(it&&k)L.push({p:GFXE[k].p,v:gfxParams(k,it.r,gfxMul(it,h)),n:GFXE[k].n,w:(GFXK[it.r]||1)*gfxMul(it,h),c:GT[it.r].c})}
  const c={};for(const s of['helm','armor','pants','weapon','boots']){const id=E[s];if(id&&g.own[id]&&GFX_SETM[id])c[GFX_SETM[id]]=(c[GFX_SETM[id]]||0)+1}
  for(const th in c)if(c[th]>=4&&GFXS[th])L.push({p:GFXS[th][1],v:GFXS[th][2].slice(),n:L_('Bộ ')+GFXTN[th],w:1.6,c:'#63e6be',set:1});return L}
-function gfxA(){if(!(typeof gOn==='function'&&gOn())||!S||!P)return null;if(frame-gfxCT<30&&gfxC)return gfxC;gfxCT=frame;
+function gfxA(){if(!(typeof gOn==='function'&&gOn())||!S||!P)return null;/* đang chạy lượt của đối thủ "bóng" (đổi ngữ cảnh P/S) → không dùng hiệu ứng trang bị của người chơi */if(window.GH&&GH.in)return null;if(frame-gfxCT<30&&gfxC)return gfxC;gfxCT=frame;
  const key=S.hero+JSON.stringify((GS().eq||{})[S.hero]||{});if(key===gfxCK&&gfxC)return gfxC;gfxCK=key;const A={};
  for(const x of gfxList()){const o=A[x.p];if(!o||x.w>o.w)A[x.p]={v:x.v,w:x.w,n:x.n}}gfxC=A;return A}
 const gV=(A,p,i)=>A[p]?A[p].v[i||0]:0;
