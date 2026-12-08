@@ -1186,9 +1186,9 @@ function autoBot(){const p=P,hk={left:keys.left,right:keys.right,up:keys.up,down
  const want=RNG?(S.hero==='sylva'&&!wp?240:200):wp==='spear'?95:wp==='axe'?55:Math.max(26,tgt.w/2+14),reach=wp==='spear'?145:wp==='axe'?100:want+((H.rng&&H.rng[1])||62);
  const jReach=J1_H+((HH().jumps||2)-1)*DJ_H-10,hiFly=fly&&-dy>jReach+(p.onGround?0:pf-(BOT.gy||pf));if(p.onGround)BOT.gy=pf;
  if(RNG&&fly&&dy<-40&&-dy>jReach&&!H.ranged===false){if(adx>60)setDir(dir);else if(p.onGround&&!(p.spCd>0)&&!p.atk){pressed.sp=1;return hk}}
- else if(RNG&&fly&&dy<-40){if(adx>250)setDir(dir);else if(adx<110&&p.onGround)setDir(-dir)}
+ else if(RNG&&fly&&dy<-40){if(adx>250)setDir(dir);else if(adx<110&&p.onGround&&botRoom(p,dir,pc,pf))setDir(-dir)}
  else if(RNG&&S.hero==='sylva'&&!wp&&adx<170&&Math.abs(dy)<70&&!(p.bfCd>0)&&!(p.cast>0)&&!p.climb&&!(p.knock>0)&&botBackOK(p,dir,pc,pf)){keys.left=keys.right=0;p.face=dir;keys.block=1;return hk}
- else if(RNG){if(adx>want+70)setDir(dir);else if(adx<(S.hero==='ignis'?120:100)&&p.onGround)setDir(-dir)}else if(adx>want)setDir(dir);
+ else if(RNG){if(adx>want+70)setDir(dir);else if(adx<(S.hero==='ignis'?120:100)&&p.onGround&&botRoom(p,dir,pc,pf))setDir(-dir)}else if(adx>want)setDir(dir);
  // quái bay: nhảy lên, đứng lên địa hình cao, hoặc chém/bắn lên
  const maxJ=HH().jumps||2;if(fly&&dy<-40&&adx<(RNG?290:140)&&!(p.atk&&p.onGround&&adx<reach)){if(p.onGround){if(RNG?adx>=100:adx<120){pressed.jump=1;BOT.jt=18}}else if(p.vy>-1.2&&BOT.jt<=4&&dy<-25&&p.jumps<maxJ){pressed.jump=1;BOT.jt=18}else if(p.vy<0)BOT.jt=Math.max(BOT.jt,2)}
  if(!fly&&!RNG&&dy<-70&&adx<110){if(p.onGround){pressed.jump=1;BOT.jt=14}else if(p.vy>-1&&p.jumps<maxJ&&dy<-60){pressed.jump=1;BOT.jt=14}}
@@ -1198,6 +1198,8 @@ function autoBot(){const p=P,hk={left:keys.left,right:keys.right,up:keys.up,down
  if(botSpecial(p,tgt,dx,adx,dy,fly,near)){if(!(BOT.wl>0))botSkills(p,tgt,dx,adx,dy,near,near2);return hk}
  const retreat=(keys.left&&dir>0)||(keys.right&&dir<0);if(inRange&&!hAtk&&!retreat&&p.face===dir&&frame%3===0)pressed.atk=1;
  botSkills(p,tgt,dx,adx,dy,near,near2);return hk}
+/* còn chỗ lùi phía sau (không đâm vào tường hay mép bản đồ) — hết chỗ thì đứng lại đánh */
+function botRoom(p,dir,pc,pf){const by=Math.floor((pf-12)/TS),bx=pc-dir*60;if(bx<TS+10||bx>(W-1)*TS-10)return false;for(const off of[24,48]){if(solidAt(Math.floor((pc-dir*off)/TS),by))return false}return true}
 function botBackOK(p,dir,pc,pf){/* chỗ đáp phía sau: không vướng tường sát lưng, không có kẻ địch chờ sẵn phía sau */const by=Math.floor((pf-12)/TS);for(const off of[30,70]){if(solidAt(Math.floor((pc-dir*off)/TS),by))return false}
  for(const e of enemies){if(e.dead||!e.alive)continue;const d=(e.x+e.w/2-pc)*-dir;if(d>0&&d<190&&Math.abs(e.y+e.h-pf)<90)return false}return true}
 function botPerch(t,pf){const tc=Math.floor((t.x+t.w/2)/TS),pr=Math.floor(pf/TS);let best=null,bd=99;
@@ -7962,7 +7964,10 @@ function botE(p,adx,dy,t){try{if(!p||Math.abs(dy)>90||adx>340)return false;const
 /* Bot: khi đã có cầu hai bên, đứng giữa hai cầu mà đánh (mục tiêu còn trong tầm bắn từ giữa) */
 (window.BOTTAC=window.BOTTAC||{})[RK]=function(p,t,dx,adx,dy,walkTo){const R=ST(p),H=R.orbs.filter(O=>!O.fly);if(H.length<2)return false;
  const pc=p.x+p.w/2,lo=Math.min(H[0].x,H[1].x),hi=Math.max(H[0].x,H[1].x);if(lo>pc-60||hi<pc+60)return false;
- const mid=(lo+hi)/2,ex=t.x+t.w/2;if(Math.abs(ex-mid)>320||Math.abs(pc-mid)<45)return false;return walkTo(mid)};
+ const mid=(lo+hi)/2,ex=t.x+t.w/2;if(Math.abs(ex-mid)>320||Math.abs(pc-mid)<45)return false;
+ /* đi mãi không tới (vướng tường, cầu nằm trong vách) → bỏ đứng giữa 4 giây */
+ if(R.midNo>0){R.midNo--;return false}if(R.mlx!=null&&Math.abs(p.x-R.mlx)<1.5){if(++R.mst>40){R.mst=0;R.midNo=240;R.mlx=null;return false}}else R.mst=0;R.mlx=p.x;
+ if(mid<TS+20||mid>(W-1)*TS-20)return false;return walkTo(mid)};
 /* thời gian hồi 1 lượt E: tính cả nâng cấp E và trang bị/vật phẩm, tổng giảm tối đa 40% như các chiêu khác */
 function ecMax(){let lv=0,pc=0;try{lv=(HU().e||0)*.01}catch(e){}try{if(typeof gfxCdPc==='function')pc=gfxCdPc()}catch(e){}return Math.round(EC*(1-Math.min(.4,1-(1-lv)*(1-pc))))}
 const _upl=updatePlayer;updatePlayer=function(){const p=P;const r=_upl.apply(this,arguments);if(isR()&&p){try{tick(p)}catch(e){}}return r};
@@ -9138,6 +9143,13 @@ function heroTac(p,t,dx,adx,dy){const h=S.hero;if(!t||busy(p)||p.knock>0)return 
 const _bs2=botSkills;botSkills=function(p,t,dx,adx,dy){try{if(heroTac(p,t,dx,adx,dy))return}catch(err){}
  const r=_bs2.apply(this,arguments);try{if(S.hero==='kaito'&&pressed.e&&!kEok(p,t,adx)&&!(BOT.cb))pressed.e=0}catch(err){}return r};
 window.BCB=CB;
+
+/* chống đâm đầu vào tường: bot giữ phím trái/phải mà nhân vật không nhích được (vướng tường, mép bản đồ, vật phẩm/kẻ địch ngoài tầm)
+   → thử nhảy 1 lần; vẫn kẹt thì cấm đi tiếp hướng đó 3 giây (đứng lại đánh) */
+{const _ab2=autoBot;autoBot=function(){const r=_ab2.apply(this,arguments);try{const p=P;if(!p||p.dead||(window.GH&&GH.in))return r;const B=BOT,d=keys.left?-1:keys.right?1:0;
+ if(B.wb>0&&d===B.wd){B.wb--;keys.left=keys.right=0;return r}if(B.wb>0)B.wb--;
+ if(d&&p.onGround&&!p.atk&&!(p.knock>0)){if(B.wx!=null&&Math.abs(p.x-B.wx)<1&&B.wdir===d){B.wn=(B.wn||0)+1;
+   if(B.wn===30){pressed.jump=1;B.jt=14}if(B.wn>=60){B.wn=0;B.wd=d;B.wb=180;keys.left=keys.right=0}}else B.wn=0;B.wx=p.x;B.wdir=d}else if(!d)B.wn=0}catch(e){}return r}}
 })();
 </script>
 <script>
