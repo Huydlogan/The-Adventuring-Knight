@@ -3268,7 +3268,7 @@ CTLS.forEach(el=>{let d=null;el.addEventListener('pointerdown',e=>{if(!editing)r
  ['pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>{d=null;el.classList.remove('drag')}))});
 $('ctlSize').oninput=e=>{S.ctlMS=+e.target.value;applyLayout()};$('ctlAlpha').oninput=e=>{S.ctlMA=+e.target.value;applyLayout()};
 $('edReset').onclick=()=>{S.ctlM={};S.ctlMS=100;S.ctlMA=90;$('ctlSize').value=100;$('ctlAlpha').value=90;applyLayout()};$('edDone').onclick=endEdit;
-function setCd(id,cur,max,txt){const el=$(id),cd=el.querySelector('.cd');const p=max>0?Math.round(cur/max*100):0;if(el._p!==p){el._p=p;cd.style.setProperty('--p',p);cd.textContent=cur>0&&txt?Math.ceil(cur/60):''}}
+function setCd(id,cur,max,txt){const el=$(id),cd=el.querySelector('.cd');const p=max>0?Math.round(cur/max*100):0,t=cur>0&&txt?String(Math.ceil(cur/60)):'';if(el._p!==p){el._p=p;cd.style.setProperty('--p',p)}if(cd.textContent!==t)cd.textContent=t}
 function updateUI(){updAutoBtn();if(!P||state!=='play')return;
  setCd('bDash',P.dashCd,HH().dashCd||90,1);setCd('bSk',P.cdQ,P.cdQm||HH().cost.q[1],1);setCd('bSkE',P.cdE,P.cdEm||HH().cost.e[1],1);setCd('bHp',P.potCd,60,0);setCd('bMp',P.potCd,60,0);
  if(P.cdR>0&&!P.ult)setCd('bR',P.cdR,P.cdRm||1,1);else{const rp=P.ult>0||S.hero==='mordred'?0:100-Math.round(Math.min(1,P.mp/ultNeed(P))*100);setCd('bR',rp,100,0)}$('bR').classList.toggle('ready',(S.hero==='mordred'?P.hp>P.maxhp*.15+1:P.mp>=ultNeed(P))&&!P.ult&&!(P.cdR>0));
