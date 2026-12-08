@@ -7874,9 +7874,9 @@ function strike(p,a,used){const R=ST(p),cx=p.x+p.w/2,cy=p.y+p.h/2;let e=near(cx,
  try{const g=hfGY(x,gy);if(g>=gy-6&&g-gy<240)gy=g}catch(_){}R.sk.push({x,gy,t:0,a,hit:new Set()})}
 NWH[RK]={
  q(p,a){const used=new Set();addStack(p,1);nhAct(p,'atk3',50,{ev:[[6,()=>strike(p,a,used)],[20,()=>strike(p,a,used)],[34,()=>strike(p,a,used)]]})},
- e(p,a){const R=ST(p);R.ch=Math.max(0,R.ch-1);addStack(p,1);try{SFX.fireball()}catch(_){}nhAct(p,'atk2',14,{ev:[[5,()=>{const [hx,hy]=hand(p);
-  R.orbs.push({x:hx,y:hy,vx:p.face*9,d:0,max:270,fly:1,t:0,tk:0,a,hit:new Set()});while(R.orbs.length>2)R.orbs.shift();R.lk=0}]]})},
- bq:(adx,dy)=>adx<400&&Math.abs(dy)<100,be:(adx,dy)=>adx<420&&Math.abs(dy)<70};
+ e(p,a){const R=ST(p);let dir=0;if(R.bside){if(AUTO){p.face=R.bside;dir=R.bside}R.bside=0}R.ch=Math.max(0,R.ch-1);addStack(p,1);try{SFX.fireball()}catch(_){}nhAct(p,'atk2',14,{ev:[[5,()=>{const [hx,hy]=hand(p);
+  if(dir)p.face=dir;R.orbs.push({x:hx,y:hy,vx:(dir||p.face)*9,d:0,max:270,fly:1,t:0,tk:0,a,hit:new Set()});while(R.orbs.length>2)R.orbs.shift();R.lk=0}]]})},
+ bq:(adx,dy)=>adx<400&&Math.abs(dy)<100,be:(adx,dy,near,t,p)=>botE(p,adx,dy,t)};
 /* ---- chặn: không hồi MP; chặn đủ 15% máu → 1 Lôi Ấn; Lôi Ấn giáng khi đang chặn hồi 10% MP ---- */
 const _hp=hurtPlayer;hurtPlayer=function(dmg){const p=P,b0=p&&p.blockFx||0;const r=_hp.apply(this,arguments);
  try{if(isR()&&p&&p.blockFx===16&&b0<16){const R=ST(p);R.bk+=dmg||0;spark(p.x+p.w/2+p.face*18,p.y+p.h*.45,8);while(R.bk>=p.maxhp*.15){R.bk-=p.maxhp*.15;addStack(p,1)}}}catch(_){}return r};
@@ -7899,6 +7899,19 @@ function tick(p){const R=ST(p);
  if(p.ult>0&&!p.dead){if(!R.u){R.u=1;addStack(p,1)}}else R.u=0;
  /* hồi lượt E */
  const M=ecMax();if(R.ch<2){/* giảm hồi chiêu từ hiệu ứng trang bị khi đánh trúng (Tinh Lưu…) */if(R.ch===0&&R.lc!=null&&p.cdE<R.lc-1)R.rc+=R.lc-1-p.cdE;if(++R.rc>=M){R.ch++;R.rc=0}}else R.rc=0;p.cdE=R.ch>0?0:Math.max(1,M-R.rc);R.lc=p.cdE;p.cdEm=M;R.M=M}
+/* Bot E: đặt 1 cầu bên trái + 1 cầu bên phải, Raelith đứng giữa đánh; đủ thế thì để dành lượt;
+   cầu nào mất (ra khỏi màn hình khi né, đuổi mục tiêu, nhặt vàng) thì ném cầu mới bù đúng phía còn thiếu */
+function botE(p,adx,dy,t){try{if(!p||Math.abs(dy)>90||adx>340)return false;const R=ST(p);if(R.ch<1||R.orbs.some(O=>O.fly))return false;
+ const cx=p.x+p.w/2,H=R.orbs.filter(O=>!O.fly),L=H.some(O=>O.x<cx-60),Rt=H.some(O=>O.x>cx+60);
+ if(L&&Rt)return false;
+ const tx0=t?t.x+t.w/2:cx+p.face;let side=!L&&!Rt?(tx0<cx?-1:1):(!L?-1:1);
+ /* phía định ném sát mép màn hình thì đổi phía khác cho cầu không bị mất ngay */
+ const tx=cx+side*270;if(tx<cam+40||tx>cam+VW-40){if(!L&&!Rt)side=-side;else return false}
+ R.bside=side;return true}catch(e){return false}}
+/* Bot: khi đã có cầu hai bên, đứng giữa hai cầu mà đánh (mục tiêu còn trong tầm bắn từ giữa) */
+(window.BOTTAC=window.BOTTAC||{})[RK]=function(p,t,dx,adx,dy,walkTo){const R=ST(p),H=R.orbs.filter(O=>!O.fly);if(H.length<2)return false;
+ const pc=p.x+p.w/2,lo=Math.min(H[0].x,H[1].x),hi=Math.max(H[0].x,H[1].x);if(lo>pc-60||hi<pc+60)return false;
+ const mid=(lo+hi)/2,ex=t.x+t.w/2;if(Math.abs(ex-mid)>320||Math.abs(pc-mid)<45)return false;return walkTo(mid)};
 /* thời gian hồi 1 lượt E: tính cả nâng cấp E và trang bị/vật phẩm, tổng giảm tối đa 40% như các chiêu khác */
 function ecMax(){let lv=0,pc=0;try{lv=(HU().e||0)*.01}catch(e){}try{if(typeof gfxCdPc==='function')pc=gfxCdPc()}catch(e){}return Math.round(EC*(1-Math.min(.4,1-(1-lv)*(1-pc))))}
 const _upl=updatePlayer;updatePlayer=function(){const p=P;const r=_upl.apply(this,arguments);if(isR()&&p){try{tick(p)}catch(e){}}return r};
@@ -9022,6 +9035,8 @@ window.botEv=function(p,pc,pf){const V=BOT.ev;if(!V)return false;const e=V.e;
  const dx=e.x+e.w/2-pc;if(Math.abs(dx)<V.r+16){keys.left=dx>0?1:0;keys.right=dx<0?1:0}return true};
 /* chiến thuật chủ động theo cơ chế chiêu (chạy trước botSkills) */
 function heroTac(p,t,dx,adx,dy){const h=S.hero;if(!t||busy(p)||p.knock>0)return false;const pc=p.x+p.w/2,ex=t.x+t.w/2,fly=t.def&&t.def.k==='flyer',walkTo=gx=>{const d=gx-pc;if(Math.abs(d)<10)return false;keys.left=d<0?1:0;keys.right=d>0?1:0;pressed.atk=0;return true};
+ /* chiến thuật riêng do module chiến binh khai báo (vd. Raelith giữ vị trí giữa 2 cầu sét) */
+ try{const X=window.BOTTAC&&window.BOTTAC[h];if(X&&X(p,t,dx,adx,dy,walkTo))return true}catch(e){}
  /* Seren: song đao bay tới cạnh mục tiêu ở xa → dịch chuyển tới đó, áp sát ngay */
  if(h==='seren'&&p.srPend>0){const o=(window.SRB||[]).find(b=>!b.dead);if(o&&adx>100&&Math.abs(o.x-ex)<60&&Math.abs(o.y-(t.y+t.h/2))<80){pressed.q=1;return true}}
  /* Kaito: E khi đủ gần để dính cả 3 phi tiêu */
