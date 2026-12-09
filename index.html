@@ -9580,8 +9580,8 @@ IVU.lucky={n:L_('Cuộn Trục May Mắn'),img:'inv_lscroll',d:L_('Mở cuộn t
 const LS_P=1500,LS_DAY=5;
 const LS_RN=[L_('Thường'),L_('Hiếm'),L_('Sử Thi'),L_('Huyền Thoại'),L_('Thần Thoại')],LS_RC=['#ced4da','#4dabf7','#b197fc','#ffa94d','#ff4d6d'];
 /* [trọng số, loại] — tổng 1000 */
-const LST=[[270,'gold'],[100,'hp'],[85,'mp'],[80,'tk'],[80,'c:b'],[32,'c:s'],[8,'c:g'],[45,'u:elixir'],[45,'u:torch'],[45,'u:scroll'],[30,'u:map'],[62,'fL'],[14,'fM'],[14,'pet'],[60,'gear'],[30,'wpn']];
-const LS_GT=[45,30,17,6,2],LS_GDUP=[[1,0],[2,0],[4,0],[8,0],[0,3]],LS_PDUP=[[5,0],[10,0],[0,3],[0,8]];
+const LST=[[310,'gold'],[100,'hp'],[85,'mp'],[80,'tk'],[80,'c:b'],[32,'c:s'],[8,'c:g'],[45,'u:elixir'],[45,'u:torch'],[45,'u:scroll'],[30,'u:map'],[62,'fL'],[14,'fM'],[14,'pet'],[34,'gear'],[16,'wpn']];
+const LS_GT=[50,32,15.8,1.4,.8],LS_GDUP=[[1,0],[2,0],[4,0],[8,0],[0,3]],LS_PDUP=[[5,0],[10,0],[0,3],[0,8]];
 function lsDay(){const t=rkToday();if(!S.lsDay||S.lsDay.d!==t)S.lsDay={d:t,n:0};return S.lsDay}
 function lsPick(T){let r=Math.random()*T.reduce((a,b)=>a+b[0],0);for(const e of T){r-=e[0];if(r<0)return e}return T[T.length-1]}
 function lsStats(st){try{return Object.keys(st).map(k=>gFmt(k,st[k])).join('<br>')}catch(e){return ''}}
