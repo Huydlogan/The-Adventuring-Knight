@@ -1204,7 +1204,7 @@ function autoBot(){const p=P,hk={left:keys.left,right:keys.right,up:keys.up,down
   if(r.t==='wp')d-=wp&&p.wp.n>4?-40:220;else if(r.t==='heal'&&p.hp<p.maxhp*.7)d-=150;if(d<dd){dd=d;dr=r}}
  if(dr&&(!tgt||!busyE)&&dd<(tgt?(dr.t==='wp'?420:300):900)){const rx=dr.x+(dr.w||14)/2-pc,ry=dr.y-pf;if(Math.abs(rx)>10){setDir(rx);if(ry<-50&&p.onGround&&Math.abs(rx)<90){pressed.jump=1;BOT.jt=14}return hk}}
  if(!tgt)return hk;
- const dx=tgt.x+tgt.w/2-pc,adx=Math.abs(dx),dy=tgt.y+tgt.h-pf,dir=Math.sign(dx)||1,fly=tgt.def&&tgt.def.k==='flyer';
+ const dx=tgt.x+tgt.w/2-pc,adx=Math.abs(dx),dy=tgt.y+tgt.h-pf,dir=Math.sign(dx)||1,fly=(tgt.def&&tgt.def.k==='flyer')||(RNG&&botAir(tgt)),hY=pf-p.h*.5,ovl=hY>tgt.y-8&&hY<tgt.y+tgt.h+8;
  /* đứng trên bệ cao mà kẻ địch (dưới đất) ở bên dưới → xuống: sàn gỗ thì rơi xuyên, bệ khác thì đi ra mép */
  if(!fly&&dy>45&&p.onGround&&!p.climb&&!(p.atk&&p.atk.lau)){const tx=Math.floor(pc/TS),ty=Math.floor((pf+2)/TS);
   if(tileAt(tx,ty)==='='&&!p.onPlat){keys.down=1;BOT.dd=dir;return hk}
@@ -1213,13 +1213,13 @@ function autoBot(){const p=P,hk={left:keys.left,right:keys.right,up:keys.up,down
  const jReach=J1_H+((HH().jumps||2)-1)*DJ_H-10,hiFly=fly&&-dy>jReach+(p.onGround?0:pf-(BOT.gy||pf));if(p.onGround)BOT.gy=pf;
  const maxJ=HH().jumps||2;
  /* đánh xa gặp quái bay: tìm bệ lơ lửng ngang tầm để đứng bắn; không có bệ thì đứng cách xa rồi nhảy lên bắn */
- if(RNG&&fly&&dy<-55){if(!(BOT.prT>0)||BOT.prE!==tgt){BOT.pr=botPerchR(tgt,pc,pf,jReach);BOT.prT=30;BOT.prE=tgt}else BOT.prT--;const pr=BOT.pr;
+ if(RNG&&fly&&dy<-55&&!(p.onGround&&ovl)){if(!(BOT.prT>0)||BOT.prE!==tgt){BOT.pr=botPerchR(tgt,pc,pf,jReach);BOT.prT=30;BOT.prE=tgt}else BOT.prT--;const pr=BOT.pr;
   if(pr){const px=pr.x-pc;if(Math.abs(px)>12)setDir(px);if(pr.y<pf-16&&Math.abs(px)<85){if(p.onGround){pressed.jump=1;BOT.jt=18}else if(p.vy>-1.2&&BOT.jt<=4&&p.jumps<maxJ){pressed.jump=1;BOT.jt=18}}}
   else{if(adx>230)setDir(dir);else if(adx<100&&botRoom(p,dir,pc,pf))setDir(-dir);
    if(-dy>jReach+30&&H.ranged&&p.onGround&&!(p.spCd>0)&&!p.atk&&adx<220){pressed.sp=1;return hk}
    if(p.onGround&&adx>=80&&adx<=330){pressed.jump=1;BOT.jt=18}else if(!p.onGround&&p.vy>-1.2&&BOT.jt<=4&&p.jumps<maxJ){pressed.jump=1;BOT.jt=18}}
   /* đang bay lên ngang tầm quái: dừng di chuyển, quay mặt về phía quái để bắn */
-  if(!p.onGround&&dy>-70&&dy<60){keys.left=keys.right=0;p.face=dir}}
+  if(!p.onGround&&((dy>-70&&dy<60)||ovl)){keys.left=keys.right=0;p.face=dir}}
  else if(RNG&&fly&&dy<60){BOT.prT=0;if(adx>380)setDir(dir);else if(adx<60&&botRoom(p,dir,pc,pf))setDir(-dir)}
  else if(RNG&&S.hero==='sylva'&&!wp&&adx<170&&Math.abs(dy)<70&&!(p.bfCd>0)&&!(p.cast>0)&&!p.climb&&!(p.knock>0)&&botBackOK(p,dir,pc,pf)){keys.left=keys.right=0;p.face=dir;keys.block=1;return hk}
  else if(RNG){if(adx>want+70)setDir(dir);else if(adx<(S.hero==='ignis'?120:100)&&p.onGround&&botRoom(p,dir,pc,pf))setDir(-dir)}else if(adx>want)setDir(dir);
@@ -1227,7 +1227,7 @@ function autoBot(){const p=P,hk={left:keys.left,right:keys.right,up:keys.up,down
  if(!RNG&&fly&&dy<-40&&adx<140&&!(p.atk&&p.onGround&&adx<reach)){if(p.onGround){if(RNG?adx>=100:adx<120){pressed.jump=1;BOT.jt=18}}else if(p.vy>-1.2&&BOT.jt<=4&&dy<-25&&p.jumps<maxJ){pressed.jump=1;BOT.jt=18}else if(p.vy<0)BOT.jt=Math.max(BOT.jt,2)}
  if(!fly&&!RNG&&dy<-70&&adx<110){if(p.onGround){pressed.jump=1;BOT.jt=14}else if(p.vy>-1&&p.jumps<maxJ&&dy<-60){pressed.jump=1;BOT.jt=14}}
  if(fly&&dy<-150&&!RNG){const pr=botPerch(tgt,pf);if(pr){const px=pr-pc;keys.left=keys.right=0;if(Math.abs(px)>14)setDir(px);if(Math.abs(px)<70&&p.onGround){pressed.jump=1;BOT.jt=18}}}
- const inRange=RNG?adx<430&&dy>(fly?-55:-90)&&dy<(fly?60:120):adx<reach&&Math.abs(dy)<(fly?80:110);
+ const inRange=RNG?adx<430&&((dy>(fly?-55:-90)&&dy<(fly?60:120))||(fly&&ovl)):adx<reach&&Math.abs(dy)<(fly?80:110);
  if(inRange&&!keys.left&&!keys.right&&!p.atk)p.face=dir;
  if(botSpecial(p,tgt,dx,adx,dy,fly,near)){if(!(BOT.wl>0))botSkills(p,tgt,dx,adx,dy,near,near2);return hk}
  const retreat=(keys.left&&dir>0)||(keys.right&&dir<0);if(inRange&&!hAtk&&!retreat&&p.face===dir&&frame%3===0)pressed.atk=1;
@@ -1237,6 +1237,9 @@ function botRoom(p,dir,pc,pf){const by=Math.floor((pf-12)/TS),bx=pc-dir*60;if(bx
 function botBackOK(p,dir,pc,pf){/* chỗ đáp phía sau: không vướng tường sát lưng, không có kẻ địch chờ sẵn phía sau */const by=Math.floor((pf-12)/TS);for(const off of[30,70]){if(solidAt(Math.floor((pc-dir*off)/TS),by))return false}
  for(const e of enemies){if(e.dead||!e.alive)continue;const d=(e.x+e.w/2-pc)*-dir;if(d>0&&d<190&&Math.abs(e.y+e.h-pf)<90)return false}return true}
 /* bệ đứng cho tướng đánh xa: ngang tầm quái bay (chân quái cao hơn mặt bệ ≤ 50px), cách quái 70–360px, nhảy tới được */
+/* mục tiêu đang lơ lửng (quái bay, rồng, trùm bay): chân không chạm đất/bệ */
+function botAir(t){if(!t)return false;if(t.def&&t.def.k==='flyer')return true;const c=Math.floor((t.x+t.w/2)/TS),fy=t.y+t.h;for(let k=0;k<2;k++){const r=Math.floor((fy+4+k*TS*.5)/TS);if(solidAt(c,r)||oneWayAt(c,r))return false}return !t.onGround}
+window.botAir=botAir;
 function botPerchR(t,pc,pf,jr){const tc=Math.floor((t.x+t.w/2)/TS),fy=t.y+t.h,pr=Math.floor(pf/TS);let best=null,bs=1e9;
  for(let c=tc-12;c<=tc+12;c++)for(let r=pr;r>=Math.max(2,pr-8);r--){if(!(solidAt(c,r)||oneWayAt(c,r))||solidAt(c,r-1)||solidAt(c,r-2))continue;const top=r*TS,x=c*TS+TS/2,off=fy-top,hx=Math.abs(x-(t.x+t.w/2));
   if(off<-60||off>45||hx<70||hx>360||pf-top>jr+12)continue;const sc=Math.abs(off+8)+Math.abs(hx-190)*.25+Math.abs(x-pc)*.15;if(sc<bs){bs=sc;best={x,y:top}}}
@@ -9582,6 +9585,8 @@ function botE(p,adx,dy,t){try{if(!p||Math.abs(dy)>90||adx>340)return false;const
  R.bside=side;return true}catch(e){return false}}
 /* Bot: khi đã có cầu hai bên, đứng giữa hai cầu mà đánh (mục tiêu còn trong tầm bắn từ giữa) */
 (window.BOTTAC=window.BOTTAC||{})[RK]=function(p,t,dx,adx,dy,walkTo){const R=ST(p),H=R.orbs.filter(O=>!O.fly);if(H.length<2)return false;
+ /* mục tiêu bay cao: để bot nhảy/tìm bệ đứng bắn thay vì đứng giữa hai cầu */
+ if(dy<-55&&window.botAir&&botAir(t))return false;
  const pc=p.x+p.w/2,lo=Math.min(H[0].x,H[1].x),hi=Math.max(H[0].x,H[1].x);if(lo>pc-60||hi<pc+60)return false;
  const mid=(lo+hi)/2,ex=t.x+t.w/2;if(Math.abs(ex-mid)>320||Math.abs(pc-mid)<45)return false;
  /* đi mãi không tới (vướng tường, cầu nằm trong vách) → bỏ đứng giữa 4 giây */
