@@ -9917,6 +9917,8 @@ HSPR.sylvahd={fw:D.fw,fh:D.fh,ax:D.ax,ay:D.ay,sc:D.sc,n:D.n};
 const _cs=curSpr;curSpr=function(h,sid){const r=_cs(h,sid);return r==='sy'?'sylvahd':r};
 const isHD=()=>S.hero==='sylva'&&curSpr()==='sylvahd';
 window.SYLVAHD=isHD;
+/* mũi tên bắn ra ngang tầm tay kéo dây cung của sprite HD (sprite cao hơn khung va chạm) */
+const _mk=mkPW;mkPW=function(kind,x,y,vx,vy,o){try{if(kind==='arrow'&&P&&!P.wp&&isHD()&&Math.abs(vy)<=2.5&&(y===P.y+16||y===P.y+14))y-=13}catch(e){}return _mk(kind,x,y,vx,vy,o)};
 const _dks=drawKnightSprite;drawKnightSprite=function(key,i,cx,feet,face,skin,sc,hero,sid){const hk=hero||S.hero;if(curSpr(hk,sid)!=='sylvahd')return _dks.apply(this,arguments);
  /* bóng mờ khi nhảy lùi: dùng dáng nhảy lùi thay cho dáng chạy */
  if(key==='k_run'&&i===3&&ctx.globalAlpha<1&&hk==='sylva'&&P&&(P.bf>0||P.bfAir)){key='k_back';i=2}
