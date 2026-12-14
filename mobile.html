@@ -10114,14 +10114,13 @@ const _di=drawInteract;drawInteract=function(){const it=nearInt;if(!it||it.k!=='
  ctx.fillStyle='rgba(0,0,0,.65)';ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.fill();ctx.strokeStyle=W.c||'#ffd43b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.stroke();
  txt(isTouch?'💬':KNAME(keyOf('talk').find(Boolean)||'KeyF'),x,y+5,'#fff','center','bold 14px "Segoe UI",sans-serif');
  txt((isTouch?L_('Chạm nút để nhặt '):L_('Nhấn để nhặt '))+W.n,x,y-22,'#fff3bf','center','bold 12px "Segoe UI",sans-serif');ctx.textAlign='left'};
-/* chế độ tự động: bình thường tự tới nhặt; đang bật R thì bỏ qua vũ khí, hết R nhặt tiếp */
+/* chế độ tự động: tay không thì tự tới nhặt; đang cầm vũ khí thì dùng tới hết lượt mới nhặt tiếp (không đổi qua lại khi 2 vũ khí nằm cạnh nhau); đang bật R thì bỏ qua vũ khí */
 const _ab=autoBot;autoBot=function(){const p=P;if(!p||p.dead)return _ab.apply(this,arguments);
- if(p.ult>0){const ws=drops.filter(r=>r.t==='wp');if(!ws.length)return _ab.apply(this,arguments);drops=drops.filter(r=>r.t!=='wp');try{return _ab.apply(this,arguments)}finally{drops=drops.concat(ws.filter(r=>!r.dead))}}
+ if(p.ult>0||(p.wp&&p.wp.n>0)){const ws=drops.filter(r=>r.t==='wp');if(!ws.length)return _ab.apply(this,arguments);drops=drops.filter(r=>r.t!=='wp');try{return _ab.apply(this,arguments)}finally{drops=drops.concat(ws.filter(r=>!r.dead))}}
  const hk=_ab.apply(this,arguments);
  const pc=p.x+p.w/2,pf=p.y+p.h;
  for(const r of drops){if(!isW(r)||r.delay>0)continue;if(Math.abs(pc-(r.x+r.w/2))<22&&Math.abs(pf-(r.y+r.h))<40){
-   /* chỉ đổi khi chưa cầm hoặc vũ khí đang cầm sắp hết lượt */
-   if(!p.wp||p.wp.n<=4){pickWp(r);break}}}
+   if(!p.wp||!(p.wp.n>0)){pickWp(r);break}}}
  return hk};
 })();
 </script>
