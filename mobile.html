@@ -8234,7 +8234,7 @@ let igCl=0;function igClean(){if(igCl)return;const im=A&&A.ig_flame;if(!im||!im.
  for(let y=0;y<c.height;y++)for(let x=0;x<W;x++){const f=Math.floor(x/128),lx=x%128;if(f<1)continue;const lim=f<3?48:57;if(lx<lim)continue;const i=(y*W+x)*4;if(D[i+3]&&D[i]>190&&D[i+2]<140&&D[i]-D[i+2]>90)D[i+3]=0}
  g.putImageData(d,0,0);A.ig_flame=c;igCl=1}catch(e){}}
 setInterval(igClean,500);
-function igJet(p){const fl=p.flame;if(!(fl>0))return;const t=120-fl,F=p.flameF||p.face,th=IGT[igTheme()],hx=p.x+p.w/2+F*((64-50)*.85-5),hy=p.y+p.h-(128-81)*.85+1,
+function igJet(p){const fl=p.flame;if(!(fl>0))return;const t=120-fl,F=p.flameF||p.face,th=IGT[igTheme()],JO=(window.IGJO&&IGJO(p))||[0,0],hx=p.x+p.w/2+F*((64-50)*.85-5)+F*JO[0],hy=p.y+p.h-(128-81)*.85+1+JO[1],
  L=(p.w/2-20+210)*Math.min(1,t/9),a=fl<12?fl/12:1;if(L<4)return;
  /* ảnh luồng lửa 10 khung (Gemini) cho trang phục lửa: lớn dần rồi lặp qua lại các khung cháy mạnh */
  const V=igTheme()==='fire'&&window.vfxOk&&vfxOk('ignis_q');if(V&&t<7)return;if(V){const fw=V.im.width/V.n,fh=V.im.height,sc=L/(fw*.96),g=Math.round(V.n/3),span=V.n-1-g,fi=t<8?Math.floor(t/8*g):g+Math.abs(((Math.floor((t-8)/2))%(2*span))-span);
@@ -9987,6 +9987,9 @@ HSPR.ignishd={fw:D.fw,fh:D.fh,ax:D.ax,ay:D.ay,sc:D.sc,n:D.n};
 const _cs=curSpr;curSpr=function(h,sid){const r=_cs(h,sid);return r==='ig'?'ignishd':r};
 const isHD=()=>S.hero==='ignis'&&curSpr()==='ignishd';
 window.IGNISHD=isHD;
+/* cầu lửa bay ra từ đầu trượng (đòn 1/3) hoặc lòng bàn tay (đòn 2); Hỏa Trụ phun từ đầu trượng */
+const _mk=mkPW;mkPW=function(kind,x,y,vx,vy,o){try{if(kind==='fire'&&P&&vy===0&&o&&isHD()&&!P.wp&&Math.abs(y-(P.y+10))<=8){const f=vx<0?-1:1,st=P.atk&&P.atk.stage===2,cx=P.x+P.w/2+f*(st?44:54),cy=P.y+P.h-(st?52:47);x=cx-(o.w||22)/2;y=cy-(o.h||22)/2}}catch(e){}return _mk.call(this,kind,x,y,vx,vy,o)};
+window.IGJO=p=>p===P&&isHD()?[45,3]:null;
 const _dks=drawKnightSprite;drawKnightSprite=function(key,i,cx,feet,face,skin,sc,hero,sid){const hk=hero||S.hero;if(curSpr(hk,sid)!=='ignishd')return _dks.apply(this,arguments);
  const hs=HSPR.ignishd,[a,j]=heroFrame(hs,key,i),k='ignishd_'+a,s=sh(k,hs.fw,hs.fh);if(s)drawSh(A[k],s,j,cx,feet,(sc||KS)/KS*hs.sc,face<0,hs.ax,hs.ay)};
 const _ka=knightAnim;knightAnim=function(p){const r=_ka(p);try{if(isHD()&&!p.dead){const n=D.n;
@@ -9999,7 +10002,7 @@ const _ka=knightAnim;knightAnim=function(p){const r=_ka(p);try{if(isHD()&&!p.dea
   /* R Hỏa Thần: triệu hồi 5 cầu lửa */
   if(p.ult>0&&p.ultMax&&p.ultMax-p.ult<24&&!p.atk&&!(p.cast>0)&&p.onGround&&!p.wp)return['k_r',Math.min(7,Math.floor((p.ultMax-p.ult)/3))];
   /* đánh thường: bắn cầu lửa bằng trượng / bằng tay, xen kẽ */
-  if(p.atk&&!p.atk.wpa&&/^k_atk[123]$/.test(r[0])){const a=p.atk,m=6,an=a.stage===2?'k_atk2':'k_atk1';return[an,Math.min(m-1,Math.floor(a.t/a.dur*m))]}
+  if(p.atk&&!p.atk.wpa&&/^k_atk[123]$/.test(r[0])){const a=p.atk,an=a.stage===2?'k_atk2':'k_atk1',R=9;/* khung đẩy trượng (3) trùng đúng lúc cầu lửa bay ra (t=9) */return[an,a.t<R?Math.floor(a.t/R*3):Math.min(5,3+Math.floor((a.t-R)/Math.max(1,a.dur-R)*3))]}
   if(r[0]==='k_run'&&!p.wp&&!(p.dash>0)&&!p.atk){const m=n.run;if(m>KN.run)return['k_run',(Math.floor(p.anim*1.6)%m)*KN.run/m]}
   if(r[0]==='k_idle'&&!p.wp){const j=Math.floor(frame/9)%n.idle;return['k_idle',Math.floor((j+.5)*KN.idle/n.idle)]}
   if(p.wp&&!p.atk&&(r[0]==='k_idle'||r[0]==='k_run'||r[0]==='k_walk')){const a=(r[0]==='k_idle'?'idle':'run')+p.wp.k,m=n[a];if(m)return['k_'+a,r[0]==='k_idle'?Math.floor(frame/8)%m:Math.floor(p.anim*1.6)%m]}
