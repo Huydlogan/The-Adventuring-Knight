@@ -11,6 +11,14 @@ Nhánh này chỉ chứa công cụ, không ảnh hưởng tới trang game (nh�
 - `bjvfx.js`: module VFX Bjorn (Q/E/R/Gồng), `__BJVFX__` được thay bằng dữ liệu ảnh.
 - `inject.py`: thay dải ảnh trong khối `const D=` của module "BJORN HD" và chèn module VFX trước `</body>` (chạy lại được, tự xoá bản chèn cũ).
 
+## mordred/ – Mordred HD (thử: 9 sheet idle, chạy 1–2, nhảy, rơi, lướt, chém 1–3)
+- `cut.py`: như `bjorn/cut.py` nhưng chỉ xoá lỗ bên trong khi đúng màu nền (không khoét chỗ giáp sáng gần màu nền).
+- `scale.py <thư mục ảnh>`: đo cỡ nhân vật mỗi sheet so với Idle bằng khớp khuôn đầu.
+- `build.py <thư mục ảnh> <thư mục ra>`: dựng dải 260×210, neo (130, 196), người cao 150 px như các chiến binh HD; căn ngang theo vị trí đầu (lướt đặt tay). Xuất `md_*.png` + `md_soat.png` để soát.
+- `mdhd.js` + `inject.py <thư mục ra> <thư mục repo>`: chèn module "MORDRED HD (thử)" trước `</body>` của index.html và mobile.html (chạy lại được). Động tác chưa có sheet mới vẫn vẽ bằng sprite cũ `md`.
+- `test/md1.py`: chụp idle/chạy/nhảy/lướt/chém/đỡ của Mordred (chạy bằng `test/pw.py`).
+- `grid.py <ảnh> <cột> <hàng> <ảnh xem thử>`: đo lưới sheet ChatGPT.
+
 ## test/ – kiểm thử bằng Playwright + Chrome
 - `pw.py <trang> <script> <rộng> <cao>`: mở http://localhost:8765/<trang>, chạy script (biến `pg`), in lỗi trang.
 - `pre.py`: phần mở đầu (bỏ đăng nhập, vào màn 4 với Bjorn). `b1.py`: chụp Q/E/R/Gồng/nỏ ra /tmp/b1.png (chụp `ctx.canvas`).
