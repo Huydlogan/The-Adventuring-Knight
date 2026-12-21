@@ -1,18 +1,22 @@
 /* ================= MORDRED HD (thử): sprite mới của kị sĩ hắc ám Mordred (ảnh ChatGPT) ================= */
-/* Có sheet mới: idle, run(16), jump, jtr, fall, dash, atk1-3. Động tác khác (đỡ, trúng đòn, chết…) tạm vẽ bằng sprite cũ 'md'. */
+/* Bản HD thay sprite gốc 'md' (trang phục khác vẫn dùng sprite riêng). Động tác chưa có sheet thì lấy khung gần nhất (HFB). */
 (()=>{const D=__MDHD__;
 for(const k in D.img){const im=new Image();im.src=D.img[k];A['mordredhd_'+k]=im}
 HSPR.mordredhd={fw:D.fw,fh:D.fh,ax:D.ax,ay:D.ay,sc:D.sc,n:D.n};
-const ALIAS={walk:'run'};
-const _dks=drawKnightSprite;drawKnightSprite=function(key,i,cx,feet,face,skin,sc,hero,sid){const hk=hero||S.hero;
- if(curSpr(hk,sid)!=='md')return _dks.apply(this,arguments);   /* trang phục khác vẫn dùng sprite riêng */
- const hs=HSPR.mordredhd;let a=key.slice(2);a=ALIAS[a]||a;if(!hs.n[a])return _dks.apply(this,arguments);
- const n=hs.n[a],kn=KN[a]||n,j=Math.min(n-1,Math.floor(i*n/kn)),k='mordredhd_'+a,s=sh(k,hs.fw,hs.fh);
- if(s)drawSh(A[k],s,j,cx,feet,(sc||KS)/KS*hs.sc,face<0,hs.ax,hs.ay)};
+const _cs=curSpr;curSpr=function(h,sid){const r=_cs(h,sid);return r==='md'?'mordredhd':r};
 const _ka=knightAnim;knightAnim=function(p){const r=_ka.apply(this,arguments);try{
-  const hero=p.gh?p.gh.hero:S.hero;if(curSpr(hero,p.gh&&p.gh.sid)!=='md'||p.dead||p.knock>0||p.grab||p.wp)return r;const n=D.n;
+  const hero=p.gh?p.gh.hero:S.hero;if(curSpr(hero,p.gh&&p.gh.sid)!=='mordredhd'||p.dead||p.knock>0||p.grab)return r;const n=D.n;
   /* trả về chỉ số theo thang KN để heroFrame đổi đúng sang khung của sheet mới */
   const at=(a,j)=>['k_'+a,j*(KN[a]||n[a])/n[a]];
+  if(p.wp){const w=p.wp.k;
+   if(p.atk&&p.atk.wpa&&n['wp'+p.atk.wpa]){const a=p.atk,m=n['wp'+a.wpa];return['k_wp'+a.wpa,Math.min(m-1,Math.floor(a.t/a.dur*m))]}
+   if(!p.atk&&(r[0]==='k_idle'||r[0]==='k_run'||r[0]==='k_walk')){const a=(r[0]==='k_idle'?'idle':'run')+w,m=n[a];if(m)return['k_'+a,r[0]==='k_idle'?Math.floor(frame/8)%m:Math.floor(p.anim*1.6)%m]}
+   if(!p.atk&&(r[0]==='k_jump'||r[0]==='k_jtr'||r[0]==='k_fall')){const b=r[0].slice(2),m=n[b+w];if(m)return['k_'+b+w,Math.min(m-1,Math.floor(r[1]*m/(KN[b]||m)))]}
+   return r}
+  /* Q Hắc Viêm Trảm / E Xiềng Xích (cả hai đặt p.cast=16; E có xích) */
+  if(p.cast>0&&n.q&&!p.atk){const j=Math.min(5,Math.floor((16-p.cast)/16*6));return[p.chain&&n.e?'k_e':'k_q',j]}
+  /* R Hắc Ma Hóa: hoạt ảnh kích hoạt ngắn */
+  if(n.r&&p.ult>0&&p.ultMax&&p.ultMax-p.ult<24&&!p.atk&&!(p.cast>0)&&p.onGround)return['k_r',Math.min(7,Math.floor((p.ultMax-p.ult)/3))];
   if(p.dash>0&&r[0]==='k_run'&&r[1]===3)return at('dash',2+Math.floor(frame/4)%2);
   if(r[0]==='k_run'&&!p.atk)return at('run',Math.floor(p.anim*1.6)%n.run);
   if(r[0]==='k_jtr')return at('jtr',r[1]);
