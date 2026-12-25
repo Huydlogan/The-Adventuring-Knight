@@ -5,10 +5,6 @@ async def cap(t):
   d=await pg.evaluate("()=>[ctx.canvas.toDataURL('image/png'),Math.round(P.x-cam),Math.round(P.y),knightAnim(P).join(':')]")
   im=Image.open(io.BytesIO(base64.b64decode(d[0].split(',')[1])));sx=im.width/960;x=d[1]*sx;y=d[2]*sx
   c=im.crop((int(x-110*sx),int(y-90*sx),int(x+130*sx),int(y+60*sx))).resize((300,188));ImageDraw.Draw(c).text((3,3),t+' '+d[3],fill='yellow');out.append(c)
-try:
-  await pg.get_by_text('Chơi ngay (khách)').click(timeout=4000)
-except Exception as e: print('noguest')
-await pg.wait_for_timeout(1500)
 await pg.evaluate("()=>{hideAll();S.hero='mordred';S.heroUnl=S.heroUnl||{};S.heroUnl.mordred=1;S.heroOwn=S.heroOwn||{};S.heroOwn.mordred=1;startLevel(4,true)}")
 await pg.wait_for_timeout(900)
 for k in range(12):

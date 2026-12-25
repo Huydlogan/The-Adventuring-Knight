@@ -22,10 +22,10 @@ Nhánh này chỉ chứa công cụ, không ảnh hưởng tới trang game (nh�
 - `codau.py <thư mục ảnh> <sheet:số khung ...>`: cỡ đầu so với Idle, để đặt `KW` trong `build.py` (cần `scale.py`). `nensot.py <thư mục ảnh> [sheet...]`: liệt kê mảng sáng nằm kín còn giữ lại để tìm nền sót; `phang` trên .95 gần như chắc là nền.
 - `gpt.js`: dán vào trang ChatGPT: prompt của 15 sheet cầm vũ khí (có mục tự kiểm tra) và hàng đợi tự gửi, tự tải. Gửi hỏng thì tự bấm "Thử lại"; hết lượt hoặc lỗi thì tải về `Mordred_LOI.txt`. Tab phải để mở: Chrome cho tab ngủ hoặc tải lại trang thì hàng đợi mất.
 - `canh.sh <tên file> <số phút> <thư mục tải về...>`: chờ file tải về hoặc `Mordred_LOI.txt`.
-- Kiểm thử: `test/md1.py`, `md4.py` (động tác, chiêu), `md6.py` (R, vũ khí đủ sheet), `md7.py` (vũ khí chưa đủ sheet).
+- Kiểm thử: `test/md1.py`, `md4.py` (động tác, chiêu), `md6.py` (R, vũ khí đủ sheet), `md7.py` (vũ khí chưa đủ sheet), `md8.py` (màn đấu tay đôi `duel_*`), `md9.py` (hình chiến binh trong hội thoại). **Phải mở ảnh chụp ra xem**: `ERR []` không có nghĩa là game đã chạy.
 
 ## test/ – kiểm thử bằng Playwright + Chrome
-- `pw.py <trang> <script> <rộng> <cao>`: mở http://localhost:8765/<trang>, chạy script (biến `pg`), in lỗi trang.
+- `pw.py <trang> <script> <rộng> <cao>`: mở http://localhost:8765/<trang>, chạy script (biến `pg`), in lỗi trang. Tự chọn tiếng Việt, ẩn hộp đăng nhập và chặn mạng ngoài (trừ thư viện Firebase) để không tạo tài khoản khách trên Firebase thật.
 - `pre.py`: phần mở đầu (bỏ đăng nhập, vào màn 4 với Bjorn). `b1.py`: chụp Q/E/R/Gồng/nỏ ra /tmp/b1.png (chụp `ctx.canvas`).
 - Chạy máy chủ: `cd the-adventuring-knight && python3 -m http.server 8765`.
 

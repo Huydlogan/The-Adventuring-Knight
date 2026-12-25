@@ -23,4 +23,7 @@ const _ka=knightAnim;knightAnim=function(p){const r=_ka.apply(this,arguments);tr
   if(r[0]==='k_jtr')return at('jtr',r[1]);
   if(r[0]==='k_fall')return at('fall',Math.floor(frame/5)%n.fall);
  }catch(e){}return r};
+/* Hội thoại và màn đấu tay đôi (duel_*) cũng dùng sprite HD, của mọi chiến binh đã làm lại (sprite HD đều quay mặt sang phải nên left=0) */
+for(const h of['sylva','kaito','ignis','bjorn','mordred']){const k=h+'hd',{fw,fh,ax,ay,sc}=HSPR[k],P_={fw,fh,ax,ay,sc,left:0,idle:k+'_idle'},d=ESPR['duel_'+h];
+ Object.assign(SPK[h],P_);if(d)Object.assign(d,P_,{move:k+'_walk',atk:k+'_atk1',hit:k+'_hurt',death:k+'_death'})}
 })();
