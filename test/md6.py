@@ -29,7 +29,7 @@ for w in ['axe','spear','xbow']:
   await pg.evaluate("()=>{keys.right=1}")
   for s in range(3):
     await pg.wait_for_timeout(60);await cap(w+' run')
-  await pg.evaluate("()=>{keys.right=0;keys.left=1}");await pg.wait_for_timeout(300);await cap(w+' run trai');await pg.evaluate("()=>{keys.left=0;P.face=1}");await pg.wait_for_timeout(350)
+  await pg.evaluate("()=>{keys.right=0;__home();keys.left=1}");await pg.wait_for_timeout(300);await cap(w+' run trai');await pg.evaluate("()=>{keys.left=0;P.face=1}");await pg.wait_for_timeout(350)
   await pg.evaluate("()=>__home()");await pg.wait_for_timeout(250);await pg.evaluate("()=>{wpAttack(P)}")
   for s in range(5):
     await cap(w+' atk');await pg.wait_for_timeout(35)

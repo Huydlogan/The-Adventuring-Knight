@@ -9,9 +9,10 @@ const _ka=knightAnim;knightAnim=function(p){const r=_ka.apply(this,arguments);tr
   /* trả về chỉ số theo thang KN để heroFrame đổi đúng sang khung của sheet mới */
   const at=(a,j)=>['k_'+a,j*(KN[a]||n[a])/n[a]];
   if(p.wp){const w=p.wp.k;
-   if(p.atk&&p.atk.wpa&&n['wp'+p.atk.wpa]){const a=p.atk,m=n['wp'+a.wpa];return['k_wp'+a.wpa,Math.min(m-1,Math.floor(a.t/a.dur*m))]}
+   if(p.atk&&p.atk.wpa&&n['wp'+p.atk.wpa]){const a=p.atk,m=n['wp'+a.wpa],f=a.t/a.dur,[ft,kh]={axe:[.38,5],spear:[.22,3],xbow:[.26,3]}[a.wpa];   /* khung đánh trúng (kh) hiện đúng lúc wpTick gây sát thương / bắn tên (ft) */
+    return['k_wp'+a.wpa,Math.min(m-1,Math.floor(f<ft?f/ft*kh:kh+(f-ft)/(1-ft)*(m-kh)))]}
    if(!p.atk&&(r[0]==='k_idle'||r[0]==='k_run'||r[0]==='k_walk')){const a=(r[0]==='k_idle'?'idle':'run')+w,m=n[a];if(m)return['k_'+a,r[0]==='k_idle'?Math.floor(frame/8)%m:Math.floor(p.anim*1.6)%m]}
-   if(!p.atk&&(r[0]==='k_jump'||r[0]==='k_jtr'||r[0]==='k_fall')){const b=r[0].slice(2),m=n[b+w];if(m)return['k_'+b+w,Math.min(m-1,Math.floor(r[1]*m/(KN[b]||m)))]}
+   if(!p.atk&&(r[0]==='k_jump'||r[0]==='k_jtr'||r[0]==='k_fall')){const b=r[0].slice(2),m=n[b+w];if(m)return['k_'+b+w,Math.min(m-1,Math.round(r[1]*m/(KN[b]||m)))]}
    return r}
   /* Q Hắc Viêm Trảm / E Xiềng Xích (cả hai đặt p.cast=16; E có xích) */
   if(p.cast>0&&n.q&&!p.atk){const j=Math.min(5,Math.floor((16-p.cast)/16*6));return[p.chain&&n.e?'k_e':'k_q',j]}

@@ -1,9 +1,9 @@
-# Dựng dải khung Mordred HD 260x210, neo chân (130,196), người cao 150 px như các chiến binh HD khác
+# Dựng dải khung Mordred HD 300x300, neo chân (150,286), người cao 150 px như các chiến binh HD khác
 import sys,os,json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np,cv2
 from cut import cut
 from PIL import Image,ImageDraw
-D=sys.argv[1]+'/';O=sys.argv[2]+'/';FW,FH,AX,AY=300,300,150,286  # khung cao hơn chiến binh khác để không cắt mũi kiếm khi giơ thẳng lên (chém lên, đập đất)
+D=sys.argv[1]+'/';O=sys.argv[2]+'/';os.makedirs(O,exist_ok=True);FW,FH,AX,AY=300,300,150,286  # khung cao hơn chiến binh khác để không cắt mũi kiếm khi giơ thẳng lên (chém lên, đập đất)
 def src(n,k,hx=None):
     fr=cut(D+f'mordred_{n}.png',k)
     if n in K and n not in DX:DX[n]=headx([fr[i] for i in hx] if hx else fr,n)
@@ -15,15 +15,14 @@ K={'idle':1,'run1_v2':.85,'run2':.88,'atk1':.78,'atk2':.70,'atk3':.70,'dash':.72
 for n in ['block','hurt','death','walk','up','down','q','e','r']:K[n]=.67
 NF={'block':6,'hurt':4,'death':8,'walk':8,'up':8,'down':8,'q':6,'e':6,'r':8}
 import scale
-def headx(fr,n):  # tâm đầu (khớp khuôn đầu Idle ở đúng cỡ sheet), trung vị qua các khung
-    T=cv2.resize(scale.T,None,fx=K[n],fy=K[n],interpolation=cv2.INTER_AREA);g=cv2.cvtColor(np.ascontiguousarray(T[...,:3]),cv2.COLOR_RGB2GRAY);mk=(T[...,3]>20).astype(np.uint8);xs=[]
-    for f in fr:
-        img=cv2.cvtColor(np.ascontiguousarray(f[...,:3]),cv2.COLOR_RGB2GRAY);img[f[...,3]<20]=255
-        xs.append(cv2.minMaxLoc(cv2.matchTemplate(img,g,cv2.TM_CCORR_NORMED,mask=mk))[3][0]+g.shape[1]/2)
+def headx(fr,n):  # tâm đầu (khớp khuôn đầu Idle ở đúng cỡ sheet), trung vị qua các khung. So màu trên nền tối: so xám kiểu CCORR hay bắt nhầm giáp vai, áo choàng
+    T=cv2.resize(scale.T,None,fx=K[n],fy=K[n],interpolation=cv2.INTER_AREA);mk=np.repeat((T[...,3:]>200).astype(np.float32),3,2);xs=[]
+    dark=lambda f:(f[...,:3]*(f[...,3:]/255.)+np.float32([20,60,30])*(1-f[...,3:]/255.)).astype(np.float32)
+    for f in fr:xs.append(cv2.minMaxLoc(cv2.matchTemplate(dark(f),dark(T),cv2.TM_SQDIFF,mask=mk))[2][0]+T.shape[1]/2)
     return float(np.median(xs))
 HEAD=8  # đầu đặt hơi trước tâm khung (nhân vật quay phải)
-DX={'dash':340,'block':340,'up':340,'r':335,**{k+w+t:v for w in ('axe','spear','xbow') for k,t,v in (('run','',372),('run','2',372),('jf','',345))}}  # đỡ: khớp đầu bắt nhầm lưỡi kiếm dựng; chém lên: đầu lệch khi khom  # lướt: đầu lao về trước ở 4/6 khung nên đặt tay (gần giữa ô)
-KW={'idlespear':.703,'wpspear':.828}  # cỡ riêng của sheet vũ khí nếu khác .67
+DX={'dash':340,'block':340,'up':340,'r':335,'atk2':350,'atk3':326,'death':325,**{k+w+t:v for w in ('axe','spear','xbow') for k,t,v in (('run','',372),('run','2',372),('jf','',345))},'runxbow':368,'runxbow2':376}  # đỡ, chém lên, chém 2, chém 3, chết: người khom hoặc ngửa nên căn theo bàn chân  # lướt: đầu lao về trước ở 4/6 khung nên đặt tay (gần giữa ô)
+KW={'idlespear':.703,'idlexbow':.73,'runxbow':.76,'runxbow2':.76,'wpxbow':.79,'jfxbow':.75,'wpspear':.828,'runspear':.74,'runspear2':.74,'jfspear':.75,'runaxe':.74,'runaxe2':.74}  # cỡ riêng của sheet vũ khí nếu khác .67 (đo bằng codau.py; hai nửa chạy phải cùng cỡ)
 clip={}
 def place(f,n,dy=None):
     s=S0/K[n];a=f[...,3:].astype(np.float32)/255  # nhân alpha trước khi thu nhỏ, nếu không màu nền xám lẫn vào mép thành viền sáng
@@ -44,7 +43,7 @@ R['dash']=[place(f,'dash') for f in src('dash',6)]
 a1=[place(f,'atk1') for f in src('atk1',6)];a1[5]=a1[0];R['atk1']=a1   # khung 6 kiếm cong -> dùng lại khung 1
 R['atk2']=[place(f,'atk2') for f in src('atk2',6)];R['atk3']=[place(f,'atk3') for f in src('atk3',8)]
 # đợt 2: chân mỗi khung tự chạm đất; chém lên / đập đất giữ một vạch đất chung (khung trên không vẫn nằm đúng chỗ so với thân)
-for n in ['block','hurt','walk','q','e']:R[n]=[place(f,n) for f in src(n,NF[n])]
+for n in ['block','hurt','walk','q','e']:R[n]=[place(f,n) for f in src(n,NF[n],[3] if n=='hurt' else None)]   # trúng đòn: căn theo khung đứng thẳng cuối
 R['death']=[place(f,'death') for f in src('death',8,[0,1,2,3])]   # đầu khi nằm ở xa: căn theo 4 khung còn đứng
 for n,gi in [('up',0),('down',3)]:
     fr=src(n,8,[0,1,2,3] if n=='up' else [3,4,5,6,7]);g0=np.where(fr[gi][...,3].any(1))[0][-1];R[n]=[place(f,n,g0) for f in fr]

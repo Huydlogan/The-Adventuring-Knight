@@ -14,7 +14,12 @@ def alpha(cell,tol=22):
         # nền sót luôn bị viền tối của nhân vật bao quanh; ánh sáng trên vai giáp, lưỡi giáo, lưỡi rìu, tóc thì xung quanh vẫn sáng -> giữ
         c=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((9,9),np.uint8))
         ring=(cv2.dilate(c,np.ones((9,9),np.uint8))>0)&(cv2.dilate(c,np.ones((5,5),np.uint8))==0)
-        if np.median(a.mean(2)[ring])<88 and not(st3[i,4]<60 and np.median(d[m])>10):bg|=m
+        # khe nỏ có viền vàng/thép sáng nhưng phẳng tuyệt đối như nền (98% điểm lệch <5; ánh thép cao nhất 91%)
+        if (np.median(a.mean(2)[ring])<88 and not(st3[i,4]<60 and (np.median(d[m])>10 or .7<np.mean(d[m]<5)<.85))) or (st3[i,4]>=150 and np.mean(d[m]<5)>.95):bg|=m
+    # đường trắng sáng hơn nền chạy sát viền tối (ảnh AI bị làm nét): xoá phần nối liền với nền; lưỡi thép, tóc sáng không sát viền tối nên giữ
+    trang=(a.min(2)>bm.min()-tol)&(a.max(2)-a.min(2)<20)&(cv2.dilate((a.mean(2)<75).astype(np.uint8),np.ones((9,9),np.uint8))>0)&~bg
+    n4,l4=cv2.connectedComponents((trang|bg).astype(np.uint8),connectivity=4)
+    bg|=trang&np.isin(l4,np.unique(l4[bg]))
     fg=(~bg).astype(np.uint8)
     n2,l2,st,_=cv2.connectedComponentsWithStats(fg,8)
     if n2>1:

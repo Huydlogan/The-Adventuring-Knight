@@ -12,12 +12,16 @@ Nhánh này chỉ chứa công cụ, không ảnh hưởng tới trang game (nh�
 - `inject.py`: thay dải ảnh trong khối `const D=` của module "BJORN HD" và chèn module VFX trước `</body>` (chạy lại được, tự xoá bản chèn cũ).
 
 ## mordred/ – Mordred HD
-- `cut.py`: cắt ô, xoá nền. Lỗ kín bên trong chỉ xoá khi bị viền tối của nhân vật bao quanh (nền sót giữa chân và kiếm); vệt sáng trên vai giáp, lưỡi giáo, lưỡi rìu được giữ. `defringe` đổi điểm mép pha màu nền về màu viền (không còn viền sáng trên map tối).
+- `cut.py`: cắt ô, xoá nền. Lỗ kín bên trong chỉ xoá khi bị viền tối của nhân vật bao quanh (nền sót giữa chân và kiếm); vệt sáng trên vai giáp, lưỡi giáo, lưỡi rìu được giữ. Khe nỏ (viền vàng/thép sáng) xoá riêng khi mảng phẳng gần tuyệt đối như nền. `defringe` đổi điểm mép pha màu nền về màu viền (không còn viền sáng trên map tối).
 - `scale.py <thư mục ảnh>`: đo cỡ nhân vật mỗi sheet so với Idle bằng khớp khuôn đầu.
 - `build.py <thư mục ảnh> <thư mục ra>`: dựng dải 300×300, neo (150, 286), người cao 150 px như các chiến binh HD; thu nhỏ có nhân alpha. Có cả sheet cầm rìu, giáo, nỏ (dựng những sheet đang có). Xuất `md_*.png` + `md_soat.png` để soát.
 - `mdhd.js` + `inject.py <thư mục ra> <thư mục repo>`: chèn module "MORDRED HD" trước `</body>` của index.html và mobile.html (chạy lại được). Vũ khí nào chưa đủ bộ sheet thì game vẫn vẽ như cũ.
 - `grid.py <ảnh> <cột> <hàng> <ảnh xem thử>`: đo lưới sheet ChatGPT. `phong.py <thư mục ảnh> [tên sheet]`: phóng to từng khung ra `soat/` để soát tay chân.
-- `gpt.js`: dán vào trang ChatGPT: prompt của 15 sheet cầm vũ khí (có mục tự kiểm tra) và hàng đợi tự gửi, tự tải.
+- `canngang.py <thư mục ra>`: tâm đầu / tâm chân của từng khung đã dựng (? = khớp kém). **Chạy sau mỗi lần dựng**: dáng đứng, nhảy, đi bộ phải có đầu gần bằng Idle, lệch là nhân vật giật ngang trong game.
+- `suavfx.py <thư mục repo>`: xoá đường kẻ ô còn sót trong 3 tấm hiệu ứng vũ khí (đã chạy 25/12).
+- `codau.py <thư mục ảnh> <sheet:số khung ...>`: cỡ đầu so với Idle, để đặt `KW` trong `build.py` (cần `scale.py`). `nensot.py <thư mục ảnh> [sheet...]`: liệt kê mảng sáng nằm kín còn giữ lại để tìm nền sót; `phang` trên .95 gần như chắc là nền.
+- `gpt.js`: dán vào trang ChatGPT: prompt của 15 sheet cầm vũ khí (có mục tự kiểm tra) và hàng đợi tự gửi, tự tải. Gửi hỏng thì tự bấm "Thử lại"; hết lượt hoặc lỗi thì tải về `Mordred_LOI.txt`. Tab phải để mở: Chrome cho tab ngủ hoặc tải lại trang thì hàng đợi mất.
+- `canh.sh <tên file> <số phút> <thư mục tải về...>`: chờ file tải về hoặc `Mordred_LOI.txt`.
 - Kiểm thử: `test/md1.py`, `md4.py` (động tác, chiêu), `md6.py` (R, vũ khí đủ sheet), `md7.py` (vũ khí chưa đủ sheet).
 
 ## test/ – kiểm thử bằng Playwright + Chrome
