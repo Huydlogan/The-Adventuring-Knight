@@ -22,10 +22,13 @@ def headx(fr,n):  # tâm đầu (khớp khuôn đầu Idle ở đúng cỡ sheet
         xs.append(cv2.minMaxLoc(cv2.matchTemplate(img,g,cv2.TM_CCORR_NORMED,mask=mk))[3][0]+g.shape[1]/2)
     return float(np.median(xs))
 HEAD=8  # đầu đặt hơi trước tâm khung (nhân vật quay phải)
-DX={'dash':340,'block':340,'up':340}  # đỡ: khớp đầu bắt nhầm lưỡi kiếm dựng; chém lên: đầu lệch khi khom  # lướt: đầu lao về trước ở 4/6 khung nên đặt tay (gần giữa ô)
+DX={'dash':340,'block':340,'up':340,'r':335,**{k+w+t:v for w in ('axe','spear','xbow') for k,t,v in (('run','',372),('run','2',372),('jf','',345))}}  # đỡ: khớp đầu bắt nhầm lưỡi kiếm dựng; chém lên: đầu lệch khi khom  # lướt: đầu lao về trước ở 4/6 khung nên đặt tay (gần giữa ô)
+KW={'idlespear':.703,'wpspear':.828}  # cỡ riêng của sheet vũ khí nếu khác .67
 clip={}
 def place(f,n,dy=None):
-    s=S0/K[n];g=cv2.resize(f,(round(f.shape[1]*s),round(f.shape[0]*s)),interpolation=cv2.INTER_AREA)
+    s=S0/K[n];a=f[...,3:].astype(np.float32)/255  # nhân alpha trước khi thu nhỏ, nếu không màu nền xám lẫn vào mép thành viền sáng
+    g=cv2.resize(np.dstack([f[...,:3]*a,a*255]),(round(f.shape[1]*s),round(f.shape[0]*s)),interpolation=cv2.INTER_AREA)
+    g[...,:3]/=np.maximum(g[...,3:]/255,1e-3);g=np.clip(np.rint(g),0,255).astype(np.uint8)
     al=g[...,3]>20;bot=np.where(al.any(1))[0][-1] if dy is None else dy*s
     ox=round(AX+HEAD-DX[n]*s);oy=round(AY-bot);out=np.zeros((FH,FW,4),np.uint8)
     H,W=g.shape[:2];x0,y0=max(0,ox),max(0,oy);x1,y1=min(FW,ox+W),min(FH,oy+H)
@@ -46,11 +49,24 @@ R['death']=[place(f,'death') for f in src('death',8,[0,1,2,3])]   # đầu khi n
 for n,gi in [('up',0),('down',3)]:
     fr=src(n,8,[0,1,2,3] if n=='up' else [3,4,5,6,7]);g0=np.where(fr[gi][...,3].any(1))[0][-1];R[n]=[place(f,n,g0) for f in fr]
 if os.path.exists(D+'mordred_r.png'):R['r']=[place(f,'r') for f in src('r',8)]
+# đợt 3: cầm vũ khí. run+run2 ghép 16 khung; jf: khung 1 nhún (bỏ), 2-4 nhảy, 5-6 chuyển, 7-8 rơi
+def gr(fr):return max(np.where(f[...,3].any(1))[0][-1] for f in fr)
+def has(n):return os.path.exists(D+f'mordred_{n}.png')
+for w in ['axe','spear','xbow']:
+    for n in ['idle','run','run2','wp','jf']:
+        k=(f'run{w}2' if n=='run2' else n+w);K[k]=KW.get(k,.67);NF[k]=6 if n=='idle' or (n=='wp' and w!='axe') else 8
+    if has('idle'+w):R['idle'+w]=[place(f,'idle'+w) for f in src('idle'+w,6)]
+    if has('run'+w) and has(f'run{w}2'):R['run'+w]=[place(f,k,gr(fr)) for k in ('run'+w,f'run{w}2') for fr in [src(k,8)] for f in fr]  # giữ vạch đất chung: khung bay không bị kéo xuống, đầu không giật
+    if has('wp'+w):R['wp'+w]=[place(f,'wp'+w) for f in src('wp'+w,NF['wp'+w],[0])]
+    if has('jf'+w):
+        j=src('jf'+w,8);g0=np.where(j[0][...,3].any(1))[0][-1]
+        for n,ix in (('jump',(1,2,3)),('jtr',(4,5)),('fall',(6,7))):R[n+w]=[place(j[i],'jf'+w,g0) for i in ix]
 for k,v in R.items():Image.fromarray(np.concatenate(v,1)).save(O+f'md_{k}.png')
 print('DX',{k:round(v) for k,v in DX.items()});print('S0',round(S0,4),'bi cat khung (ti le diem anh):',{k:round(float(v),3) for k,v in clip.items()})
 # ảnh soát: khung đại diện, vạch chân 196, vạch đầu 46, vạch giữa 130
-pick=[('idle',0),('run',0),('atk1',0),('atk3',7),('walk',0),('block',1),('hurt',1),('death',0),('death',7),('up',3),('up',6),('down',0),('down',4),('q',3),('e',3)]+([('r',4)] if 'r' in R else [])
-o=Image.new('RGBA',(FW*len(pick),FH),(60,60,70,255));d=ImageDraw.Draw(o)
+pick=[('idle',0),('run',0),('atk1',0),('atk3',7),('walk',0),('block',1),('hurt',1),('death',0),('death',7),('up',3),('up',6),('down',0),('down',4),('q',3),('e',3)]+([('r',4)] if 'r' in R else [])+[(k,i) for w in ('axe','spear','xbow') for k,i in (('idle'+w,0),('run'+w,0),('run'+w,8),('wp'+w,1),('wp'+w,2),('wp'+w,3),('wp'+w,5),('jump'+w,1),('jtr'+w,0),('fall'+w,1)) if k in R]
+o=Image.new('RGBA',(FW*10,FH*((len(pick)+9)//10)),(60,60,70,255));d=ImageDraw.Draw(o)
 for i,(k,f) in enumerate(pick):
-    o.alpha_composite(Image.fromarray(R[k][f]),(i*FW,0));d.line([(i*FW,AY),(i*FW+FW,AY)],fill='yellow');d.line([(i*FW,AY-150),(i*FW+FW,AY-150)],fill='cyan');d.line([(i*FW+AX,0),(i*FW+AX,FH)],fill='lime');d.text((i*FW+4,4),k,fill='white')
+    X,Y=i%10*FW,i//10*FH
+    o.alpha_composite(Image.fromarray(R[k][f]),(X,Y));d.line([(X,Y+AY),(X+FW,Y+AY)],fill='yellow');d.line([(X,Y+AY-150),(X+FW,Y+AY-150)],fill='cyan');d.line([(X+AX,Y),(X+AX,Y+FH)],fill='lime');d.text((X+4,Y+4),k+str(f),fill='white')
 o.save(O+'md_soat.png')

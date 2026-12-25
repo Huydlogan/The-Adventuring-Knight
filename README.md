@@ -11,13 +11,14 @@ Nhánh này chỉ chứa công cụ, không ảnh hưởng tới trang game (nh�
 - `bjvfx.js`: module VFX Bjorn (Q/E/R/Gồng), `__BJVFX__` được thay bằng dữ liệu ảnh.
 - `inject.py`: thay dải ảnh trong khối `const D=` của module "BJORN HD" và chèn module VFX trước `</body>` (chạy lại được, tự xoá bản chèn cũ).
 
-## mordred/ – Mordred HD (thử: 9 sheet idle, chạy 1–2, nhảy, rơi, lướt, chém 1–3)
-- `cut.py`: như `bjorn/cut.py` nhưng chỉ xoá lỗ bên trong khi đúng màu nền (không khoét chỗ giáp sáng gần màu nền).
+## mordred/ – Mordred HD
+- `cut.py`: cắt ô, xoá nền. Lỗ kín bên trong chỉ xoá khi bị viền tối của nhân vật bao quanh (nền sót giữa chân và kiếm); vệt sáng trên vai giáp, lưỡi giáo, lưỡi rìu được giữ. `defringe` đổi điểm mép pha màu nền về màu viền (không còn viền sáng trên map tối).
 - `scale.py <thư mục ảnh>`: đo cỡ nhân vật mỗi sheet so với Idle bằng khớp khuôn đầu.
-- `build.py <thư mục ảnh> <thư mục ra>`: dựng dải 260×210, neo (130, 196), người cao 150 px như các chiến binh HD; căn ngang theo vị trí đầu (lướt đặt tay). Xuất `md_*.png` + `md_soat.png` để soát.
-- `mdhd.js` + `inject.py <thư mục ra> <thư mục repo>`: chèn module "MORDRED HD (thử)" trước `</body>` của index.html và mobile.html (chạy lại được). Động tác chưa có sheet mới vẫn vẽ bằng sprite cũ `md`.
-- `test/md1.py`: chụp idle/chạy/nhảy/lướt/chém/đỡ của Mordred (chạy bằng `test/pw.py`).
-- `grid.py <ảnh> <cột> <hàng> <ảnh xem thử>`: đo lưới sheet ChatGPT.
+- `build.py <thư mục ảnh> <thư mục ra>`: dựng dải 300×300, neo (150, 286), người cao 150 px như các chiến binh HD; thu nhỏ có nhân alpha. Có cả sheet cầm rìu, giáo, nỏ (dựng những sheet đang có). Xuất `md_*.png` + `md_soat.png` để soát.
+- `mdhd.js` + `inject.py <thư mục ra> <thư mục repo>`: chèn module "MORDRED HD" trước `</body>` của index.html và mobile.html (chạy lại được). Vũ khí nào chưa đủ bộ sheet thì game vẫn vẽ như cũ.
+- `grid.py <ảnh> <cột> <hàng> <ảnh xem thử>`: đo lưới sheet ChatGPT. `phong.py <thư mục ảnh> [tên sheet]`: phóng to từng khung ra `soat/` để soát tay chân.
+- `gpt.js`: dán vào trang ChatGPT: prompt của 15 sheet cầm vũ khí (có mục tự kiểm tra) và hàng đợi tự gửi, tự tải.
+- Kiểm thử: `test/md1.py`, `md4.py` (động tác, chiêu), `md6.py` (R, vũ khí đủ sheet), `md7.py` (vũ khí chưa đủ sheet).
 
 ## test/ – kiểm thử bằng Playwright + Chrome
 - `pw.py <trang> <script> <rộng> <cao>`: mở http://localhost:8765/<trang>, chạy script (biến `pg`), in lỗi trang.
