@@ -22,7 +22,7 @@ def headx(fr,n):  # tâm đầu (khớp khuôn đầu Idle ở đúng cỡ sheet
     return float(np.median(xs))
 HEAD=8  # đầu đặt hơi trước tâm khung (nhân vật quay phải)
 DX={'dash':340,'block':340,'up':340,'r':335,'atk2':350,'atk3':326,'death':325,**{k+w+t:v for w in ('axe','spear','xbow') for k,t,v in (('run','',372),('run','2',372),('jf','',345))},'runxbow':368,'runxbow2':376}  # đỡ, chém lên, chém 2, chém 3, chết: người khom hoặc ngửa nên căn theo bàn chân  # lướt: đầu lao về trước ở 4/6 khung nên đặt tay (gần giữa ô)
-KW={'idlespear':.703,'idlexbow':.73,'runxbow':.76,'runxbow2':.76,'wpxbow':.79,'jfxbow':.75,'wpspear':.828,'runspear':.74,'runspear2':.74,'jfspear':.75,'runaxe':.74,'runaxe2':.74}  # cỡ riêng của sheet vũ khí nếu khác .67 (đo bằng codau.py; hai nửa chạy phải cùng cỡ)
+KW={'idlespear':.703,'idlexbow':.73,'runxbow':.76,'runxbow2':.76,'wpxbow':.79,'jfxbow':.75,'wpspear':.703,'runspear':.74,'runspear2':.74,'jfspear':.75,'runaxe':.74,'runaxe2':.74}  # cỡ riêng của sheet vũ khí nếu khác .67 (đo bằng codau.py; hai nửa chạy phải cùng cỡ)
 clip={}
 def place(f,n,dy=None):
     s=S0/K[n];a=f[...,3:].astype(np.float32)/255  # nhân alpha trước khi thu nhỏ, nếu không màu nền xám lẫn vào mép thành viền sáng

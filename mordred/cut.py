@@ -1,3 +1,4 @@
+import os,hashlib,tempfile
 import numpy as np,cv2
 from PIL import Image
 def alpha(cell,tol=22):
@@ -40,13 +41,18 @@ def defringe(cell,a):  # điểm mép là pha trộn nền sáng + viền tối:
             if t<.9 and np.abs(src[y,x]-(bg+t*v)).max()<30:im[y,x]=o;al[y,x]=min(al[y,x],t)
     al[al<.12]=0
     return np.dstack([im,al*255]).round().astype(np.uint8)
-def cut(path,nf):
+def cat(path,nf):
     im=np.array(Image.open(path).convert('RGB'));H,W=im.shape[:2];c,r={8:(4,2),6:(3,2),4:(2,2)}[nf];out=[]
     for i in range(nf):
         x0,y0=int((i%c)*W/c),int((i//c)*H/r);x1,y1=int((i%c+1)*W/c),int((i//c+1)*H/r)
         m=6;cell=im[y0+m:y1-m,x0+m:x1-m];a=alpha(cell)
         out.append(defringe(cell,a))
     return out
+def cut(path,nf):  # nhớ kết quả vào thư mục tạm (khoá = nội dung ảnh + file cut.py) để dựng lại chỉ mất vài giây
+    d=os.path.join(tempfile.gettempdir(),'cut_nho');os.makedirs(d,exist_ok=True)
+    k=hashlib.md5(open(path,'rb').read()+open(os.path.abspath(__file__),'rb').read()+bytes([nf])).hexdigest();p=os.path.join(d,k+'.npz')
+    if os.path.exists(p):return list(np.load(p).values())
+    r=cat(path,nf);t=p+str(os.getpid())+'.npz';np.savez_compressed(t,*r);os.replace(t,p);return r
 def meas(f):
     m=f[...,3]>20;ys=np.where(m.any(1))[0];b=ys[-1];fx=np.where(m[max(0,b-10):b+1].any(0))[0]
     return ys[0],b,(fx.min()+fx.max())/2
