@@ -23,9 +23,10 @@ Nhánh này chỉ chứa công cụ, không ảnh hưởng tới trang game (nh�
 - `dem.py <thư mục ảnh>`: cắt nền mọi sheet bằng 6 tiến trình và nhớ kết quả; chạy trước `build.py` thì dựng lại chỉ mất khoảng 10 giây.
 - `ghep3.py <thư mục ảnh> <ảnh 3 ô đã sửa> [ghi]`: khớp từng ô ChatGPT sửa lẻ với ô gốc rồi thay vào sheet (giữ bản cũ `_v1`). Bài học: chỉ gửi đúng khung lỗi để sửa, không phải vẽ lại cả sheet.
 - `suadap.py <thư mục repo>`: đập đất trên không dùng khung `k_down` của bộ HD (đã chạy 26/12, áp dụng cho mọi chiến binh HD).
+- `dogiao.py <thư mục ảnh>`: đo chiều dài giáo từng khung; các sheet cầm giáo phải bằng nhau.
 - `gpt.js`: dán vào trang ChatGPT: prompt của 15 sheet cầm vũ khí (có mục tự kiểm tra) và hàng đợi tự gửi, tự tải. Gửi hỏng thì tự bấm "Thử lại"; hết lượt hoặc lỗi thì tải về `Mordred_LOI.txt`. Tab phải để mở: Chrome cho tab ngủ hoặc tải lại trang thì hàng đợi mất.
 - `canh.sh <tên file> <số phút> <thư mục tải về...>`: chờ file tải về hoặc `Mordred_LOI.txt`.
-- Kiểm thử: `test/md1.py`, `md4.py` (động tác, chiêu), `md6.py` (R, vũ khí đủ sheet), `md7.py` (vũ khí chưa đủ sheet), `md8.py` (màn đấu tay đôi `duel_*`), `md9.py` (hình chiến binh trong hội thoại), `md10.py` (đập đất trên không của mọi chiến binh HD). **Phải mở ảnh chụp ra xem**: `ERR []` không có nghĩa là game đã chạy.
+- Kiểm thử: `test/md1.py`, `md4.py` (động tác, chiêu), `md6.py` (R, vũ khí đủ sheet), `md7.py` (vũ khí chưa đủ sheet), `md8.py` (màn đấu tay đôi `duel_*`), `md9.py` (hình chiến binh trong hội thoại), `md10.py` (đập đất trên không của mọi chiến binh HD), `md10w.py` (như trên, khi đang cầm vũ khí nhặt). **Phải mở ảnh chụp ra xem**: `ERR []` không có nghĩa là game đã chạy.
 
 ## test/ – kiểm thử bằng Playwright + Chrome
 - `pw.py <trang> <script> <rộng> <cao>`: mở http://localhost:8765/<trang>, chạy script (biến `pg`), in lỗi trang. Tự chọn tiếng Việt, ẩn hộp đăng nhập và chặn mạng ngoài (trừ thư viện Firebase) để không tạo tài khoản khách trên Firebase thật.

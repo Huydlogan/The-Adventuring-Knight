@@ -13,7 +13,7 @@ for k in range(12):
 await pg.evaluate("()=>{if(state!=='play')state='play';enemies.length=0;P.x+=250;P.hp=P.maxhp=99999}")
 await pg.wait_for_timeout(500)
 for t in ['duel_mordred','duel_bjorn','duel_kaito']:
-  print(t,await pg.evaluate("t=>{enemies.length=0;const e=mkEnemy({t,x:P.x-140,feet:P.y+P.h},LEVELS[curId]);window.__e=e;enemies.push(e);P.hp=P.maxhp=99999;return JSON.stringify({w:e.w,h:e.h,k:ESPR[t].idle,fw:ESPR[t].fw})}",t))
+  print(t,await pg.evaluate("t=>{enemies.length=0;window.__x0=window.__x0||P.x;P.x=window.__x0;P.vx=0;P.knock=0;/* trận trước đẩy người chơi sát mép trái: đưa về chỗ cũ, không thì địch sinh ra ngoài bản đồ */const e=mkEnemy({t,x:P.x-140,feet:P.y+P.h},LEVELS[curId]);window.__e=e;enemies.push(e);P.hp=P.maxhp=99999;return JSON.stringify({w:e.w,h:e.h,k:ESPR[t].idle,fw:ESPR[t].fw})}",t))
   for s in range(14):
     await pg.wait_for_timeout(230);await pg.evaluate("()=>{if(DLG)dlgClose();if(state!=='play')state='play'}");await cap(t[5:])
   await pg.evaluate("()=>{const e=window.__e;e.flash=8;e.hitStun=12}");await pg.wait_for_timeout(50);await cap(t[5:]+' hurt')
